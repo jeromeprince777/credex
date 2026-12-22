@@ -34,6 +34,8 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 | protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
+| navigates a live mobile estimate with the keyboard | Update savings at 375px, jump both ways and retain focus on add and remove |
+| keeps the manual editor usable if the AI script cannot load | Abort the on-demand JavaScript request and recalculate manually |
 
 ## Intake checks
 
@@ -93,3 +95,24 @@ On 2026-12-22 the [public app](https://token-receipt-jerome.jeromeprince777.work
 
 
 On 2026-12-22, 36 unit and 16 browser tests passed locally. With TEST_URL set to the live deployment, 15 browser tests passed and the local contact test was skipped. A separate live check created the [sample report](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3), submitted a synthetic reserved-domain contact while sending was disabled and verified a single pending D1 row with zero delivery attempts. A clean, script-disabled browser reloaded the $286.40 estimate without that address in its HTML. The [PNG](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3/card.png) returned HTTP 200 and displayed the matching amount. The Resend transport has only been exercised with a test double. Inbox delivery remains unverified.
+
+## Mobile release checks on 22 December 2026
+
+Lighthouse 13.9.1 with Chrome 158 in headless mode, default mobile simulation and a fresh profile per run. Scores are Performance, Accessibility and Best Practices. Use Chrome DevTools Lighthouse in mobile navigation mode with those categories or run `lighthouse https://token-receipt-jerome.jeromeprince777.workers.dev/ --only-categories=performance,accessibility,best-practices --chrome-flags="--headless --disable-extensions"` with that CLI installed.
+
+| Deployment | Performance across runs | Accessibility | Best Practices |
+| --- | --- | --- | --- |
+| [Editor](https://token-receipt-jerome.jeromeprince777.workers.dev/) before changes | 80, 73 | 100 | 100 |
+| First mobile change during rollout | 73 | 100 | 96 |
+| Same change after rollout | 85, 89, 85 | 100 | 100 |
+| After asset retention | 80, 82, 86 | 100 | 100 |
+| Editor at 89ae5e5 | 99, 100, 99 | 100 | 100 |
+| [Shared sample](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3) at 89ae5e5 | 100 | 100 | 100 |
+
+[Individual measurements](docs/mobile-audits.json) include UTC timestamps, file versions, blocking time and host benchmark index. The first rollout requested an older stylesheet and received JSON. After changing deployment, both stylesheet versions returned 200 with CSS. After deferring offscreen layout the last three editor runs registered 110, 90 and 126 ms of blocking. The machine benchmark index also roughly doubled, so the performance difference cannot be attributed to code alone. These are lab scores. Repeat on the submission build.
+
+Lint, TypeScript, 36 unit tests, the production build and 19 local browser tests passed. Against Cloudflare, 18 passed with the local contact test excluded. The browser suite intercepts AI responses. Keyboard checks cover both directions between editor and estimate, add/remove focus and controls that appear after opening the disclosure. The test now waits for all four toggles before clearing them.
+
+## Submission audit
+
+Run `pnpm check:submission` after staging new documents. The local script in `scripts/submission.mjs` checks the 13 exact root filenames and CI path, relative links, external URL syntax, screenshot links and alt text, README headings and demo link, section lengths, selected open evidence markers, FAQ count and daily log structure. It expects level-two headings for each conversation and retrospective answer as a local convention. It compares main author dates in IST for 22–27 December with the recorded log. A nonzero exit flags manual follow-up and is separate from CI. It cannot verify interview authenticity, consent or playback.

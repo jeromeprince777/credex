@@ -100,8 +100,9 @@ test("keeps estimates readable when sharing fails", async ({ page }) => {
   await page.route("**/api/reports", (route) => route.fulfill({ status: 429 }));
   await page.goto("/");
   await page.locator("summary").click();
-  for (const box of await page.locator(".toggles input").all())
-    await box.uncheck();
+  const toggles = page.locator(".toggles input");
+  await expect(toggles).toHaveCount(4);
+  for (const box of await toggles.all()) await box.uncheck();
   await expect(
     page.getByText("Tell me when prices drop for my stack"),
   ).toBeVisible();

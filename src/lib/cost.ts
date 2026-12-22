@@ -123,7 +123,7 @@ function order(a: Plan, b: Plan) {
   return (
     a.total.cmp(b.total) ||
     preference[a.kind] - preference[b.kind] ||
-    a.model.id.localeCompare(b.model.id, "en")
+    (a.model.id === b.model.id ? 0 : a.model.id < b.model.id ? -1 : 1)
   );
 }
 

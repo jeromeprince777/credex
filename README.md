@@ -46,6 +46,8 @@ pnpm e2e
 
 For sharing, run `pnpm preview` after building and open http://127.0.0.1:8787. This applies D1 migrations locally and serves the exported site with the Worker. The Next.js server on port 3000 only runs the editor. Both local modes intentionally keep AI off. The automated browser suite intercepts the extraction endpoint. No network inference is needed for tests.
 
+Run `pnpm check:submission` for the local evidence review. It reads tracked paths, checks document structure and local links, and compares the build log with author dates on main in IST. Expect a nonzero exit while evidence is missing. It checks external URL syntax only. Manually check the destinations, consent and the accuracy of each claim before submission.
+
 ### Cloudflare deployment
 
 Use an account with Workers AI and D1 available. Check free usage and plan limits first. Create your own database and replace the production Worker name, D1 name, database ID and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash) in `wrangler.jsonc` with your own values. Never copy another account's binding or secret.
@@ -55,9 +57,11 @@ pnpm exec wrangler login
 pnpm exec wrangler d1 create my-receipt-ledger
 # Set the new database name and ID under env.production.d1_databases before continuing.
 pnpm exec wrangler d1 migrations apply LEDGER --remote --env production
-pnpm deploy
+pnpm run deploy
 pnpm exec wrangler secret put IP_SECRET --env production
 ```
+
+Deploy from the same checkout each time. After a successful upload, the deploy script caches only the latest public scripts, styles, icons and fonts in the ignored `.wrangler` directory. The next deployment includes them for browsers still loading the previous HTML. A fresh checkout has no such cache.
 
 Supply a random 32-byte secret encoded as hex through Wrangler's secure prompt. AI and LEDGER are Worker bindings. The first deployment stays manual until configuration is complete. Keep the same D1 database on redeploys so existing reservations survive. See [cost and privacy controls](ARCHITECTURE.md) and [prompt versions](PROMPTS.md).
 

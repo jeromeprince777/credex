@@ -6,7 +6,7 @@
 
 **Primary CTA** Describe with AI
 
-**Social proof** No testimonials yet. The two workloads are labelled samples.
+**Social proof (mocked layout)** No customer endorsements yet. The preview shows a worked example instead. [Inspect the $316 sample bill and the estimated $286.40 monthly saving](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3).
 
 ## FAQ
 
@@ -16,7 +16,7 @@ The calculator stores valid workload fields and calculation settings on this dev
 
 ### How accurate is this?
 
-It estimates standard text charges from published prices and average token counts. Actual cache reuse, reasoning tokens, tools and negotiated rates can change the bill.
+It estimates standard text charges from published prices and average token counts. The estimate assumes the same token counts after switching. Actual cache reuse, reasoning tokens, tools and negotiated rates can change the bill.
 
 ### Can I check a model change?
 
@@ -28,4 +28,4 @@ No. A short prefix may be ineligible. A cold write can also cost more than the e
 
 ### Can I use this without an API key?
 
-Yes. Try the sample locally or use the hosted AI review. No personal key is needed.
+Yes. Try the sample locally or use the hosted AI review. No personal key is needed. The receipt and public link also work without email.
