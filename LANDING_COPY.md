@@ -2,9 +2,9 @@
 
 **Headline** What could you save on LLMs?
 
-**Subheadline** Compare models, check the math and see what could lower your next bill.
+**Subheadline** Describe your workload. Compare models, check the math and see which changes could lower your next bill.
 
-**Primary CTA** Show the math
+**Primary CTA** Describe with AI
 
 **Social proof** No testimonials yet. The two workloads are labelled samples.
 
@@ -12,7 +12,7 @@
 
 ### Is my data stored?
 
-The calculator stores valid workload fields and calculation settings on this device. Clear saved data removes them and restores the sample. Hosting infrastructure can receive normal page request metadata.
+The calculator stores valid workload fields and calculation settings on this device. Clear saved data removes them and restores the sample. Cloudflare Workers AI processes submitted descriptions. The app does not save that text. It keeps a keyed IP digest and usage counters to limit abuse.
 
 ### How accurate is this?
 
@@ -28,4 +28,4 @@ No. A short prefix may be ineligible. A cold write can also cost more than the e
 
 ### Can I use this without an API key?
 
-Yes. This preview needs only your model and workload numbers.
+Yes. Try the sample locally or use the hosted AI review. No personal key is needed.

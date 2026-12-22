@@ -68,3 +68,11 @@ All estimates assume a fixed request shape, no existing discounts and the same t
 ## Meterline
 
 The fictional scenario deducts 20% once from all remaining token charges, including batch, reads and writes. It assumes the full commitment is consumed. The main savings figure excludes it.
+
+
+## Cloudflare Workers AI intake
+
+- @cf/meta/llama-3.3-70b-instruct-fp8-fast: input $0.293 / output $2.253 per 1M tokens — https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/ — checked 2026-12-22
+- The reservation uses 26,668 neurons per 1M input tokens and 204,805 per 1M output tokens at $0.011 per 1,000 neurons. The daily free allocation of 10,000 neurons resets at midnight UTC — https://developers.cloudflare.com/workers-ai/platform/pricing/ — checked 2026-12-22
+
+Only extraction uses this binding. It is excluded from the customer model comparison. See the [reservation calculation](ARCHITECTURE.md).
