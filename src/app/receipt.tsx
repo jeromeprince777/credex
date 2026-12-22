@@ -169,7 +169,10 @@ export default function Receipt({
         {bill.savings.isZero() && (
           <p>No cheaper plan found under these assumptions.</p>
         )}
-        <div className="bars" aria-label="Savings by change">
+        <small className="assumption">
+          Assumes the same token counts. Test quality before switching.
+        </small>
+        <div className="bars" role="group" aria-label="Savings by change">
           {bill.contributions.map(({ key, value }) => (
             <div key={key}>
               <span>{key}</span>

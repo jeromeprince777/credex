@@ -766,3 +766,7 @@ details[open] summary svg:last-child {
     grid-template-columns: 67px 1fr minmax(67px, auto);
   }
 }
+.assumption {
+  line-height: 1.45;
+  margin: 12px 0;
+}
