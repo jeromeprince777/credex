@@ -153,7 +153,13 @@ function Editor({ hydrated }: { hydrated: boolean }) {
             <a className="jump" href="#estimate">
               View monthly receipt ↓
             </a>
-            <div className="columns">
+            {/* The static sample is replaced when restore() reads the local draft. */}
+            <fieldset
+              className="columns"
+              aria-label="Workload and receipt"
+              disabled={!hydrated}
+              inert={!hydrated}
+            >
               <section className="editor" aria-label="Workload editor">
                 <div className="row editorTitle">
                   <h2>
@@ -451,7 +457,7 @@ function Editor({ hydrated }: { hydrated: boolean }) {
                   )}
                 </div>
               </aside>
-            </div>
+            </fieldset>
           </>
         )}
       </main>

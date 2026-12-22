@@ -158,6 +158,10 @@ em svg {
   color: var(--muted);
 }
 .columns {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(370px, 1fr);
   gap: 42px;

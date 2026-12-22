@@ -33,6 +33,7 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | persists valid structured edits and clears them | Reload models, routing share, toggles and clear |
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
+| protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
 
 ## Intake checks
 
