@@ -755,8 +755,22 @@ details[open] summary svg:last-child {
   .math .references a {
     min-height: 40px;
   }
-  .editor .summary:focus-visible {
+  .editor .summary:focus-visible,
+  .sharing .solid:focus-visible,
+  .aiStart:focus-visible,
+  .primary:focus-visible,
+  summary:focus-visible {
     outline-offset: -4px;
+  }
+  .sharing .solid:focus-visible,
+  .aiStart:focus-visible,
+  .primary:focus-visible,
+  summary:focus-visible {
+    outline-color: white;
+  }
+  .sharing .links a,
+  .sharing .more {
+    min-height: 44px;
   }
   .editor .underneath {
     row-gap: 6px;

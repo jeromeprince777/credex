@@ -15,7 +15,7 @@
     "e2e": "pnpm db:local && playwright test",
     "db:local": "wrangler d1 migrations apply LEDGER --local --env=\"\"",
     "preview": "pnpm db:local && wrangler dev",
-    "deploy": "pnpm build && wrangler deploy --env production"
+    "deploy": "pnpm build && node scripts/deploy.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",

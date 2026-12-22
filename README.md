@@ -55,9 +55,11 @@ pnpm exec wrangler login
 pnpm exec wrangler d1 create my-receipt-ledger
 # Set the new database name and ID under env.production.d1_databases before continuing.
 pnpm exec wrangler d1 migrations apply LEDGER --remote --env production
-pnpm deploy
+pnpm run deploy
 pnpm exec wrangler secret put IP_SECRET --env production
 ```
+
+Deploy from the same checkout each time. After a successful upload, the deploy script caches only the latest public scripts, styles, icons and fonts in the ignored `.wrangler` directory. The next deployment includes them for browsers still loading the previous HTML. A fresh checkout has no such cache.
 
 Supply a random 32-byte secret encoded as hex through Wrangler's secure prompt. AI and LEDGER are Worker bindings. The first deployment stays manual until configuration is complete. Keep the same D1 database on redeploys so existing reservations survive. See [cost and privacy controls](ARCHITECTURE.md) and [prompt versions](PROMPTS.md).
 
