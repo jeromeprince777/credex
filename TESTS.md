@@ -72,7 +72,7 @@ Run `pnpm build` and `pnpm e2e` for the following seven scenarios in `tests/inta
 
 ## Report and contact checks
 
-Run `pnpm test` for seven additional cases in `src/worker/reports.test.ts`. These use the second SQLite migration, a test renderer and a substituted email transport.
+Run `pnpm test` for ten additional cases in `src/worker/reports.test.ts`. These use the second SQLite migration, a test renderer and a substituted email transport.
 
 | Test | Coverage |
 |---|---|
@@ -82,6 +82,9 @@ Run `pnpm test` for seven additional cases in `src/worker/reports.test.ts`. Thes
 | validates lead size, consent, identity, intent and report existence | Invalid email, excessive length, control characters, invalid choices, missing report, body caps |
 | limits report and lead traffic independently across concurrent requests | Separate fixed windows per client |
 | deduplicates simultaneous emails and delivers only the public link to the provider | Single send, correct URL, minimum provider payload and final state |
+| persists final failure after three ambiguous sends without a fourth attempt | Timeouts, terminal D1 status and deduplication |
+| respects an active final send and closes its expired lease | Concurrent last attempt and worker interruption |
+| keeps local browser submissions offline even with sender secrets | Local end-to-end request with zero send attempts |
 | reuses the provider key on retry and stops before expiry | Rate-limited transport and 23-hour cutoff |
 
 Run `pnpm build` and `pnpm e2e` for three cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.

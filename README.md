@@ -78,7 +78,7 @@ pnpm exec wrangler secret put RESEND_API_KEY --env production
 pnpm exec wrangler secret put REPORT_FROM --env production
 ```
 
-With an authorised inbox, create a new example link, submit the private form once, confirm receipt in that inbox and open its URL in a separate browser. Provider acceptance alone is insufficient to confirm delivery. Existing pending requests are never sent automatically. Keep credentials out of the browser, test suite and repository.
+The local emulator always disables mail, including when `.dev.vars` contains credentials. Keep `TEST_INBOX` local. Never deploy it as a binding. With an authorised inbox on the production deployment, create a new example link, submit the private form once, confirm receipt in that inbox and open its URL in a separate browser. Provider acceptance alone is insufficient to confirm delivery. Existing pending requests are never sent automatically. Keep credentials out of the browser, test suite and repository.
 
 ## Decisions
 

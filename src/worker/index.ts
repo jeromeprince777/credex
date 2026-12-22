@@ -137,6 +137,8 @@ async function share(request: Request, body: unknown, env: Bindings) {
   const secret = local
     ? "local-emulator-only-not-a-production-secret"
     : env.IP_SECRET;
+  // Wrangler can load the operator's .dev.vars during browser tests.
+  const mail: Bindings = local ? {} : env;
   if (
     !db ||
     !ip ||
@@ -167,7 +169,7 @@ async function share(request: Request, body: unknown, env: Bindings) {
         id,
         url: url.origin + "/r/" + id,
         offer: report.offer,
-        mailReady: !!(env.RESEND_API_KEY && env.REPORT_FROM),
+        mailReady: !!(mail.RESEND_API_KEY && mail.REPORT_FROM),
       },
       201,
     );
@@ -179,7 +181,7 @@ async function share(request: Request, body: unknown, env: Bindings) {
   if (!report) return failure("missing", 404);
   if (data.intent !== "save" && data.intent !== report.offer)
     return failure("intent", 400);
-  const status = await saveLead(db, data, url.origin, env, secret, now);
+  const status = await saveLead(db, data, url.origin, mail, secret, now);
   return response({ status });
 }
 

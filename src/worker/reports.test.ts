@@ -163,7 +163,7 @@ it("deduplicates simultaneous emails and delivers only the public link to the pr
   ).toEqual([{ delivery: "accepted", attempts: 1 }]);
 });
 it("reuses the provider key on retry and stops before expiry", async () => {
-  const { db } = setup();
+  const { db, sql } = setup();
   const { id } = await storeReport(db, payload, 1);
   const data = leadInput.parse({ ...contact, reportId: id });
   const keys: string[] = [];
@@ -175,7 +175,74 @@ it("reuses the provider key on retry and stops before expiry", async () => {
   expect(await submit(100)).toBe("retry");
   expect(await submit(200)).toBe("retry");
   expect(await submit(100 + 23 * 3600000)).toBe("failed");
+  expect(sql.prepare("SELECT delivery FROM private_leads").get()).toEqual({
+    delivery: "failed",
+  });
   expect(keys).toHaveLength(2);
   expect(keys[0]).toMatch(/^receipt\//);
   expect(keys[1]).toBe(keys[0]);
+});
+
+it("persists final failure after three ambiguous sends without a fourth attempt", async () => {
+  const { db, sql } = setup();
+  const { id } = await storeReport(db, payload, 1);
+  const data = leadInput.parse({ ...contact, reportId: id });
+  const transport = vi.fn(async () => {
+    throw new Error("timeout");
+  });
+  const submit = (t: number) =>
+    saveLead(db, data, origin, mail, secret, t, transport);
+  expect(await submit(10)).toBe("retry");
+  expect(await submit(20)).toBe("retry");
+  expect(await submit(30)).toBe("failed");
+  expect(await submit(40)).toBe("failed");
+  expect(transport).toHaveBeenCalledTimes(3);
+  expect(
+    sql.prepare("SELECT delivery,attempts FROM private_leads").get(),
+  ).toEqual({ delivery: "failed", attempts: 3 });
+});
+it("respects an active final send and closes its expired lease", async () => {
+  const { db, sql } = setup();
+  const { id } = await storeReport(db, payload, 1);
+  const data = leadInput.parse({ ...contact, reportId: id });
+  await saveLead(db, data, origin, {}, secret, 1);
+  sql.exec(
+    "UPDATE private_leads SET delivery='sending',first_attempt=1,last_attempt=30,attempts=3",
+  );
+  const transport = vi.fn(async () => Response.json({ id: "wrong" }));
+  expect(await saveLead(db, data, origin, mail, secret, 45, transport)).toBe(
+    "sending",
+  );
+  expect(await saveLead(db, data, origin, mail, secret, 60031, transport)).toBe(
+    "failed",
+  );
+  expect(transport).not.toHaveBeenCalled();
+  expect(sql.prepare("SELECT delivery FROM private_leads").get()).toEqual({
+    delivery: "failed",
+  });
+});
+it("keeps local browser submissions offline even with sender secrets", async () => {
+  const { db, sql } = setup();
+  const local = "http://127.0.0.1:8787";
+  const submit = (path: string, data: unknown) =>
+    handle(
+      new Request(local + "/api/" + path, {
+        method: "POST",
+        headers: {
+          Origin: local,
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "127.0.0.1",
+        },
+        body: JSON.stringify(data),
+      }),
+      { ...mail, PUBLIC_ORIGIN: local, LEDGER: db },
+    );
+  const report = await (await submit("reports", payload)).json();
+  expect(report.mailReady).toBe(false);
+  expect(
+    await (await submit("leads", { ...contact, reportId: report.id })).json(),
+  ).toEqual({ status: "pending" });
+  expect(sql.prepare("SELECT attempts FROM private_leads").get()).toEqual({
+    attempts: 0,
+  });
 });
