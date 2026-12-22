@@ -172,6 +172,13 @@ export default function Home() {
             changes could lower your next bill.
           </p>
         </div>
+        {!hydrated && (
+          <p className="loadHelp" role="status">
+            The editor is still loading. Enable JavaScript and{" "}
+            <a href="?retry=1">reload the editor</a>. Saved edits stay on this
+            device.
+          </p>
+        )}
         {describing ? (
           <Intake cancel={closeIntake} accept={accept} />
         ) : (

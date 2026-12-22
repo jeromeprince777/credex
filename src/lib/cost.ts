@@ -35,36 +35,48 @@ const share = (count: number, percentage: number) =>
 // Resolve request-level bands before applying the peak/off-peak mix.
 export function ratesFor(model: Model, input: number, peak: number) {
   const rates = model.long && input > model.long.above ? model.long : model;
-  const factor = new Amount(model.peakFactor ?? 1)
-    .minus(1)
-    .mul(peak)
-    .div(100)
-    .plus(1);
+  const factor =
+    model.peakFactor && peak
+      ? new Amount(model.peakFactor).minus(1).mul(peak).div(100).plus(1)
+      : null;
+  const rate = (value: number) =>
+    factor ? factor.mul(value) : new Amount(value);
   return {
-    input: factor.mul(rates.input),
-    output: factor.mul(rates.output),
+    input: rate(rates.input),
+    output: rate(rates.output),
     cache: rates.cache && {
       ...rates.cache,
-      read: factor.mul(rates.cache.read),
-      write: factor.mul(rates.cache.write),
+      read: rate(rates.cache.read),
+      write: rate(rates.cache.write),
     },
   };
 }
 
-function price(line: Line, model: Model, requests: number, options: Options) {
-  const rates = ratesFor(model, line.input, options.peak);
+// The request shape stays fixed across all splits of one workload.
+function quote(line: Line, model: Model, peak: number) {
+  const rates = ratesFor(model, line.input, peak);
   const perRequest = rates.input
     .mul(line.input)
     .plus(rates.output.mul(line.output))
     .div(1e6);
+  return { model, rates, perRequest };
+}
+function price(
+  line: Line,
+  unit: ReturnType<typeof quote>,
+  requests: number,
+  options: Options,
+) {
+  const { model, rates, perRequest } = unit;
   const standard = perRequest.mul(requests);
   const batched =
     options.batch && model.batchFactor !== undefined
       ? share(requests, line.batch)
       : 0;
-  const batch = perRequest
-    .mul(batched)
-    .mul(new Amount(1).minus(model.batchFactor ?? 1));
+  const batch =
+    batched > 0
+      ? perRequest.mul(batched).mul(new Amount(1).minus(model.batchFactor ?? 1))
+      : zero;
   const sync = requests - batched;
   const c = rates.cache;
   const block = c?.block ?? 1;
@@ -96,7 +108,8 @@ function price(line: Line, model: Model, requests: number, options: Options) {
     hits: cache.gt(0) ? possible : 0,
     writes: cache.gt(0) ? cold : 0,
     cache,
-    total: standard.minus(batch).minus(cache),
+    total:
+      batched || cache.gt(0) ? standard.minus(batch).minus(cache) : standard,
   };
 }
 export type Traffic = ReturnType<typeof price>;
@@ -134,7 +147,8 @@ export function compare(line: Line, catalogue: Model[], options = defaults) {
   );
   if (!current || !fits(current, line.input, line.output))
     throw new Error("Invalid baseline");
-  const baseline = price(line, current, line.requests, {
+  const original = quote(line, current, options.peak);
+  const baseline = price(line, original, line.requests, {
     ...options,
     batch: false,
     cache: false,
@@ -144,11 +158,14 @@ export function compare(line: Line, catalogue: Model[], options = defaults) {
   const eligible = catalogue.filter(
     (m) => m.tiers[task] >= required && fits(m, line.input, line.output),
   );
-  const candidates = eligible
-    .map((m) =>
+  const quotes = eligible.map((m) =>
+    m === current ? original : quote(line, m, options.peak),
+  );
+  const candidates = quotes
+    .map((unit) =>
       plan(
-        m === current ? "stay" : "switch",
-        price(line, m, line.requests, options),
+        unit === original ? "stay" : "switch",
+        price(line, unit, line.requests, options),
       ),
     )
     .sort(order);
@@ -158,12 +175,10 @@ export function compare(line: Line, catalogue: Model[], options = defaults) {
   const easy = share(line.requests, line.easy);
   const routes: Plan[] = [];
   if (easy > 0 && required < 2 && eligible.includes(current)) {
-    const retained = price(line, current, line.requests - easy, options);
-    for (const m of eligible) {
-      if (m === current) continue;
-      const trial = price(line, m, easy, options);
-      if (trial.standard.lt(baseline.standard.minus(retained.standard)))
-        routes.push(plan("route", trial, retained));
+    const retained = price(line, original, line.requests - easy, options);
+    for (const unit of quotes) {
+      if (unit.perRequest.gte(original.perRequest)) continue;
+      routes.push(plan("route", price(line, unit, easy, options), retained));
     }
   }
   routes.sort(order);

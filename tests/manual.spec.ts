@@ -139,6 +139,27 @@ test("protects the initial sample until the draft is ready", async ({
   await expect(requests).toHaveValue("12345");
 });
 
+test("can recover a blocked editor without losing the saved workload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const input = page.locator('input[type="number"]').first();
+  await input.fill("54321");
+  const scripts = "**/_next/static/**/*.js";
+  await page.route(scripts, (route) => route.abort());
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(input).toBeDisabled();
+  const reload = page.getByRole("link", { name: "reload the editor" });
+  await expect(reload).toBeVisible({ timeout: 11000 });
+  await expect(reload).toBeInViewport();
+  await page.unroute(scripts);
+  await reload.click();
+  await expect(input).toBeEnabled();
+  await expect(input).toHaveValue("54321");
+  await expect(reload).toHaveCount(0);
+});
+
 test("navigates a live mobile estimate with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");

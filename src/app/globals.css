@@ -157,6 +157,35 @@ em svg {
   letter-spacing: -0.025em;
   color: var(--muted);
 }
+/* This recovery path must work even when the application bundle never arrives. */
+.loadHelp {
+  position: fixed;
+  z-index: 5;
+  inset: auto 12px 14px;
+  margin: auto;
+  max-width: 510px;
+  padding: 14px 18px;
+  background: var(--ink);
+  color: white;
+  border-radius: 12px;
+  line-height: 1.55;
+  visibility: hidden;
+  animation: showLoadHelp 0s 6s forwards;
+}
+.loadHelp a,
+.loadHelp a:hover {
+  font: inherit;
+  color: var(--mint);
+  text-decoration: underline;
+}
+.loadHelp a:focus-visible {
+  outline-color: white;
+}
+@keyframes showLoadHelp {
+  to {
+    visibility: visible;
+  }
+}
 .columns {
   border: 0;
   margin: 0;

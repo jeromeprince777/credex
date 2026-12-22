@@ -35,6 +35,7 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 | protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
+| can recover a blocked editor without losing the saved workload | Abort the initial scripts, follow the HTML reload link and restore the last valid draft |
 | navigates a live mobile estimate with the keyboard | Update savings at 375px, jump both ways and retain focus on add and remove |
 | keeps the manual editor usable if the AI script cannot load | Abort the on-demand JavaScript request and recalculate manually |
 
@@ -87,12 +88,13 @@ Run `pnpm test` for ten additional cases in `src/worker/reports.test.ts`. These 
 | keeps local browser submissions offline even with sender secrets | Local end-to-end request with zero send attempts |
 | reuses the provider key on retry and stops before expiry | Rate-limited transport and 23-hour cutoff |
 
-Run `pnpm build` and `pnpm e2e` for three cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
+Run `pnpm build` and `pnpm e2e` for four cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
 
 | Test | Coverage |
 |---|---|
 | reopens a frozen receipt without JavaScript and fetches its social card | Clipboard, new context, reload, mobile width, canonical, social tags, 1200 × 630 PNG and missing report |
 | saves a private request locally and keeps contact fields off the report | Optional fields, call request, unavailable email, localStorage and public HTML |
+| keeps the public receipt through a mail retry and confirms acceptance once | Substitute both HTTP responses, check consent, retained link and provider acceptance copy without a send |
 | keeps estimates readable when sharing fails | Efficient stack, alert offer, HTTP 429 |
 
 ## Live evidence
@@ -135,3 +137,9 @@ A separate link scan fetched all 45 distinct public HTTPS targets found in the r
 ## Receipt and delivery checks on 2026-12-22
 
 At cb726c6, lint, type-check, 42 unit tests, the production build and 19 local Chromium tests passed. The sample explains $134.40 of chat savings and $144.00 plus $8.00 on tagging. The two hypothetical commitment amounts ($4.32 and $1.60) reconcile to 20% of $29.60. The hosted checkpoint test prices 1,000 requests at 2,000 input and 500 output tokens at $1.20 with either peak setting. All delivery tests use synthetic data. A third timeout now closes the record, and local browser requests stay offline even if sender credentials exist.
+
+## Recovery and pricing checks on 2026-12-22
+
+At 2cd4d65, lint, type-check, build, 42 unit tests and 21 local Chromium tests passed. In a separate comparison against 9dd1d43, 684 model, task, volume and switch configurations produced identical serialized prices, contributions, model rankings and route choices. For five local batches of 500 example calculations, median time fell from 404 ms to 189 ms. This measures engine execution only.
+
+The earlier 9dd1d43 production run scored 84 for performance alongside browser tests. Isolated performance scores were 85, 83 and 98, with 100 for accessibility and best practices on all four. One share action stalled during rollout. Three later loads of the editor, including the original query URL, enabled it within 2.4 seconds. The cause of the stall was unconfirmed. The recovery test deliberately interrupts script loading and restores 54,321 requests through the plain reload link.

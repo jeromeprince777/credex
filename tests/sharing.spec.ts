@@ -96,6 +96,57 @@ test("saves a private request locally and keeps contact fields off the report", 
     "sample@example",
   );
 });
+test("keeps the public receipt through a mail retry and confirms acceptance once", async ({
+  page,
+}) => {
+  const id = "27b8ad29-2b03-4728-8d2f-79037b23e5bc";
+  const attempts: unknown[] = [];
+  await page.route("**/api/reports", (route) =>
+    route.fulfill({
+      status: 201,
+      json: {
+        id,
+        url: "https://example.invalid/r/" + id,
+        offer: "save",
+        mailReady: true,
+      },
+    }),
+  );
+  await page.route("**/api/leads", (route) => {
+    attempts.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: { status: attempts.length === 1 ? "retry" : "accepted" },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create share link" }).click();
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("receipt@example.invalid");
+  const submit = page.getByRole("button", { name: "Email my receipt" });
+  await submit.click();
+  await expect(page.getByRole("checkbox", { name: /I agree/ })).toBeFocused();
+  expect(attempts).toHaveLength(0);
+  await page.getByRole("checkbox", { name: /I agree/ }).check();
+  await submit.click();
+  await expect(page.getByText(/Email is unconfirmed/)).toBeVisible();
+  await expect(email).toHaveValue("receipt@example.invalid");
+  await expect(page.getByLabel("Public receipt URL")).toHaveValue(
+    "https://example.invalid/r/" + id,
+  );
+  await submit.click();
+  await expect(page.getByText(/email provider accepted/)).toBeVisible();
+  await expect(submit).toHaveCount(0);
+  const expected = {
+    reportId: id,
+    email: "receipt@example.invalid",
+    consent: true,
+    intent: "save",
+  };
+  expect(attempts).toEqual([expected, expected]);
+  await expect(
+    page.getByRole("link", { name: "Open receipt" }),
+  ).toHaveAttribute("href", "https://example.invalid/r/" + id);
+});
 test("keeps estimates readable when sharing fails", async ({ page }) => {
   await page.route("**/api/reports", (route) => route.fulfill({ status: 429 }));
   await page.goto("/");
