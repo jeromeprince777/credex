@@ -131,3 +131,7 @@ A clean worktree at 2a19577 passed the frozen install, lint, TypeScript, all 36 
 The deployed AI intake returned two lines from the sample. The first capture attempt used the wrong field label in the recording script. A second capture used the correct label. Both requests reached the provider. The D1 ledger then showed seven settled calls totalling 269 neurons including margins. No email was sent. The video shows the disabled state.
 
 A separate link scan fetched all 45 distinct public HTTPS targets found in the root Markdown documents and received HTTP 200 after redirects. HTTP status alone cannot confirm a price. The sample uses the linked [OpenAI](https://developers.openai.com/api/docs/pricing), [Mistral](https://docs.mistral.ai/inference/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) rate tables. The reproduced totals were $316 before changes, $29.60 after the original recommendation and $164 after tightening chat quality.
+
+## Receipt and delivery checks on 2026-12-22
+
+At cb726c6, lint, type-check, 42 unit tests, the production build and 19 local Chromium tests passed. The sample explains $134.40 of chat savings and $144.00 plus $8.00 on tagging. The two hypothetical commitment amounts ($4.32 and $1.60) reconcile to 20% of $29.60. The hosted checkpoint test prices 1,000 requests at 2,000 input and 500 output tokens at $1.20 with either peak setting. All delivery tests use synthetic data. A third timeout now closes the record, and local browser requests stay offline even if sender credentials exist.
