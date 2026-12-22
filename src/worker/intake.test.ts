@@ -210,3 +210,21 @@ it("times out without retrying or releasing the hold", async () => {
     vi.useRealTimers();
   }
 });
+
+it("keeps thousands separators and an explicit zero wait share", () => {
+  const result = validateExtraction(
+    {
+      lines: [
+        { ...line, requests: 12000, batch: 0 },
+        { ...line, requests: 500, period: "monthly" },
+      ],
+    },
+    "12,000 requests per month. None can wait. Separately we tag 500 tickets nightly.",
+  );
+  expect(result.lines[0]).toMatchObject({
+    requests: 12000,
+    period: "monthly",
+    batch: 0,
+  });
+  expect(result.lines[1].period).toBeNull();
+});

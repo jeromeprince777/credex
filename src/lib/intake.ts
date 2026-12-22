@@ -76,6 +76,7 @@ export function validateExtraction(
   const percentages = numbers(
     (description.match(/\d+(?:\.\d+)?\s*(?:%|percent\b)/gi) ?? []).join(" "),
   );
+  const zeroBatch = /\b(?:none|no requests|0%) can wait\b/i.test(description);
   for (const line of result.lines) {
     const model = models.find((m) => m.id === line.model);
     if (model) {
@@ -104,7 +105,12 @@ export function validateExtraction(
     ] as const) {
       const value = line[k];
       const allowed = k === "prefix" || k === "batch" ? percentages : values;
-      if (value !== null && !allowed.includes(value)) line[k] = null;
+      if (
+        value !== null &&
+        !allowed.includes(value) &&
+        !(k === "batch" && value === 0 && zeroBatch)
+      )
+        line[k] = null;
     }
     if (
       line.requests === null ||
@@ -119,7 +125,8 @@ export function validateExtraction(
 
 function monthlyEvidence(description: string, count: number) {
   return description
-    .split(/[,;\n]|\band\b/i)
+    .replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .split(/[,;\n]|\.\s+|\band\b/i)
     .some(
       (part) => /\bmonth(?:ly)?\b/i.test(part) && numbers(part).includes(count),
     );
