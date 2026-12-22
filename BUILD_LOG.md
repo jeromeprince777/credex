@@ -1,6 +1,6 @@
 ## Day 1 — 2026-12-22
-**Hours worked:** 0.2 hours of observed AI-assisted build time through 10:49 IST (rounded from 10:37–10:49). Personal time unreported.
-**Shipped today:** Set up the repository and CI (385ce0c, 2d65ab7), implemented three-model pricing and nine tests (7d6415b), then deployed the manual editor and receipt to Cloudflare (f5d651e). Three browser tests passed on the public URL.
-**Learned:** At 50% reuse, 20,000 reads of a 1,200-token Terra prefix save $22.80 before the extra $6 in write charges. Net cache savings are $16.80.
-**Stuck on:** The first browser test matched both the validation alert and the Next.js route announcer. Scoping it to the receipt fixed the test. The target customer and repeat rate remain assumptions.
-**Tomorrow:** Verify the other providers and task thresholds, persist structured edits and compare routing with full replacement.
+**Hours worked:** About 0.4 hours of observed AI-assisted build time through 11:05 IST (10:37–10:52 and 10:54–11:05, rounded). Personal time unreported.
+**Shipped today:** Set up CI (385ce0c, 2d65ab7, b144f7b) and deployed the initial calculator (7d6415b, f5d651e). Continued the next milestone early with 18 models across six providers, routing and device persistence (8b6a77e, a9d8ce8, ece1ad8). All 18 unit tests passed locally. All six browser tests passed locally and against Cloudflare on rerun.
+**Learned:** At 50% reuse, 20,000 Terra reads save $22.80 before $6 in extra writes. The expanded comparison picks Mistral Small 4 for chat. Applying Terra's $16.80 cache saving to the new model would count a benefit the plan no longer has. The hand check gives $21.60 chat plus $8 tagging.
+**Stuck on:** Scoped an ambiguous alert selector, corrected CI setup order and saw an old receipt once during deployment. DeepSeek lists only two distinct text models. Quality placements, customer needs and repeat rates remain assumptions.
+**Tomorrow:** Verify model assumptions against any new evidence, seek first interview feedback and start the guarded extraction path.

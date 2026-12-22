@@ -684,3 +684,89 @@ details[open] summary svg:last-child {
     min-height: 32px;
   }
 }
+.hint {
+  margin-top: -8px;
+  line-height: 1.5;
+}
+.actions {
+  align-items: center;
+}
+.actions span {
+  font-size: 13px;
+}
+.choice {
+  margin-bottom: 12px;
+}
+.choice .row {
+  margin-bottom: 0;
+}
+.choice strong {
+  font-weight: 600;
+}
+.bars {
+  border-top: 1px dashed #bdc5bc;
+  padding-top: 11px;
+  display: grid;
+  gap: 6px;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 74px 1fr minmax(72px, auto);
+  align-items: center;
+  gap: 8px;
+  text-transform: capitalize;
+  font-size: 13px;
+}
+.bars b {
+  text-align: right;
+  font-size: 13px;
+}
+.track {
+  background: #eaede7;
+  border-radius: 6px;
+  height: 6px;
+  overflow: hidden;
+}
+.track div {
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+}
+.leg {
+  border-left: 2px solid #c2daca;
+  padding-left: 12px;
+  margin-top: 14px;
+}
+.math .leg p {
+  margin: 5px 0;
+}
+.references {
+  font-size: 13px;
+}
+.math .references a {
+  font-size: 13px;
+  min-height: 26px;
+  gap: 2px;
+}
+.candidate {
+  margin: 10px 0;
+}
+.candidate small,
+.choice small {
+  line-height: 1.5;
+}
+.math h3 {
+  margin-top: 16px;
+}
+@media (max-width: 540px) {
+  .fields .two:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bars > div {
+    grid-template-columns: 67px 1fr minmax(67px, auto);
+  }
+}
+.assumption {
+  line-height: 1.45;
+  margin: 12px 0;
+}

@@ -17,11 +17,18 @@ flowchart LR
 
 ## Running today
 
-Next.js App Router and strict TypeScript keep rendering and domain types in one project. Cloudflare serves the export. Plain CSS and locally packaged fonts avoid dashboard templates and third-party font requests. React owns only transient editor state. The browser validates up to 12 lines and compares three models per line in memory. No workload is sent to a server. The host can still receive ordinary request metadata.
+Next.js App Router and strict TypeScript keep rendering and domain types in one project. Cloudflare serves the export. Plain CSS and locally packaged fonts avoid dashboard templates and third-party font requests. React holds the live draft. After hydration the editor reads a versioned, strictly validated localStorage record with up to 12 lines and the toggles. Unknown versions and malformed records fall back to the sample. Invalid edits never overwrite the last valid draft. Storage failure leaves the editor usable. No arbitrary text is allowed in this record. The app compares 18 models in memory. No workload is sent to a server. The host can still receive ordinary request metadata.
 
-`src/lib/catalogue.ts` owns model IDs, short-context rates, validation and the sample. `src/lib/cost.ts` calculates baseline requests × (input tokens × input price + output tokens × output price) / 1,000,000. It filters models per task and quality, prices each independently and prefers the current model on ties. If no qualifying plan fits the current bill it shows baseline and flags the shortfall.
+`src/lib/catalogue.ts` owns model IDs, provider rates and conditions, validation and the sample. `src/lib/cost.ts` calculates baseline requests × (input tokens × input price + output tokens × output price) / 1,000,000. It filters models per task and quality, prices each independently and prefers the current model on ties. If no qualifying plan fits the current bill it shows baseline and flags the shortfall.
 
-The winning model is priced at full volume, then whole deferrable requests receive batch rates. The remaining synchronous traffic can use cache reads and writes under the [documented assumptions](PRICING_SOURCES.md). Inputs, batch counts and prefix lengths are whole units. Decimal.js keeps money at 40 significant digits. The receipt rounds only for display. Annual savings assume 12 equal months. An optional Meterline scenario applies once to the remaining cost. Routing is still excluded.
+The engine compares staying, switching all traffic and routing a whole number of easy requests while retaining the rest. Both routing legs must clear the same task threshold. Frontier requests never split. A trial target must have a cheaper standard cost than the original. Each segment gets the same batch percentage, rounded down. This can omit one eligible request. A full switch and partial routing are mutually exclusive. Ties prefer staying, then switching, then routing, then model ID. The remaining synchronous traffic can use cache reads and writes under the [documented assumptions](PRICING_SOURCES.md). Inputs, batch counts and prefix lengths are whole units. Decimal.js keeps money at 40 significant digits. The receipt rounds only for display. Annual savings assume 12 equal months. An optional Meterline scenario applies once to the remaining cost. The receipt attributes the full standard-rate change to switching or routing and then subtracts batch and cache savings. The routing control is useful when a team excludes full migration. With constant token counts and proportional eligibility the cheaper full replacement usually wins.
+
+## Independent example calculation
+
+- Current chat costs 40,000 × (2,400 × $1 + 300 × $5) / 1M = $156. Tagging costs 200,000 × (600 × $1 + 40 × $5) / 1M = $160.
+- Mistral Small 4 chat costs 40,000 × (2,400 × $0.15 + 300 × $0.60) / 1M = $21.60. The estimate excludes any unverified cache saving.
+- Haiku 5.5 tagging costs 200,000 × (600 × $0.10 + 40 × $0.50) / 1M = $16. All tagging can wait, so batch costs $8. Luna ties on price.
+- $316 − $278.40 in switching − $8 batch = $29.60. Technical savings are $286.40 monthly, or $3,436.80 per year at constant volume. The separate assumed commitment would save $5.92 more.
 
 ## Planned boundaries
 
