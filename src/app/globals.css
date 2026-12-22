@@ -291,7 +291,9 @@ select {
     no-repeat right 10px center;
 }
 input[type="number"] {
-  font: 500 15px Jet;
+  font:
+    500 15px Jet,
+    monospace;
   appearance: textfield;
 }
 input::-webkit-inner-spin-button {
@@ -302,7 +304,9 @@ input[type="range"] {
   height: 18px;
 }
 label b {
-  font: 600 13px Jet;
+  font:
+    600 13px Jet,
+    monospace;
   color: var(--green);
 }
 .actions {
@@ -373,7 +377,9 @@ aside {
 h3,
 .caption,
 .paperEnd {
-  font: 650 13px Jet;
+  font:
+    650 13px Jet,
+    monospace;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -406,7 +412,9 @@ h3,
 .money,
 .totals strong,
 .changes b {
-  font: 550 15px Jet;
+  font:
+    550 15px Jet,
+    monospace;
 }
 .totals .row + .row {
   margin-top: 10px;
@@ -546,6 +554,14 @@ details[open] summary svg:last-child {
   }
 }
 @media (max-width: 930px) {
+  aside {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 1060px;
+    filter: none;
+  }
+  aside .paper {
+    box-shadow: 0 4px 14px #42382118;
+  }
   .columns {
     grid-template-columns: minmax(0, 1fr);
     max-width: 610px;
@@ -1058,7 +1074,9 @@ details[open] summary svg:last-child {
   margin-top: 4px;
 }
 .sharing input[readonly] {
-  font: 13px Jet;
+  font:
+    13px Jet,
+    monospace;
 }
 .sharing .links {
   display: flex;
