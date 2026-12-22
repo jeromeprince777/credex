@@ -116,3 +116,12 @@ Lint, TypeScript, 36 unit tests, the production build and 19 local browser tests
 ## Submission audit
 
 Run `pnpm check:submission` after staging new documents. The local script in `scripts/submission.mjs` checks the 13 exact root filenames and CI path, relative links, external URL syntax, screenshot links and alt text, README headings and demo link, section lengths, selected open evidence markers, FAQ count and daily log structure. It expects level-two headings for each conversation and retrospective answer as a local convention. It compares main author dates in IST for 22–27 December with the recorded log. A nonzero exit flags manual follow-up and is separate from CI. It cannot verify interview authenticity, consent or playback.
+
+
+## Published walkthrough checks on 22 December 2026
+
+A clean worktree at 2a19577 passed the frozen install, lint, TypeScript, all 36 unit tests, production build and 19 local browser tests. The live [demo page](https://token-receipt-jerome.jeromeprince777.workers.dev/demo) loaded in a signed-out Chrome profile at 375 pixels without horizontal overflow. Its 1600 × 900 H.264 video with AAC narration played and sought to 63 seconds. The page opened the [saved $152 estimate](https://token-receipt-jerome.jeromeprince777.workers.dev/r/b3275746-7bec-46f0-b915-f1766a8967b3) successfully. The [GitHub release](https://github.com/jeromeprince777/credex/releases/tag/demo-v1) contains a 125.65-second MP4, English VTT captions and a transcript.
+
+The deployed AI intake returned two lines from the sample. The first capture attempt used the wrong field label in the recording script. A second capture used the correct label. Both requests reached the provider. The D1 ledger then showed seven settled calls totalling 269 neurons including margins. No email was sent. The video shows the disabled state.
+
+A separate link scan fetched all 45 distinct public HTTPS targets found in the root Markdown documents and received HTTP 200 after redirects. HTTP status alone cannot confirm a price. The sample uses the linked [OpenAI](https://developers.openai.com/api/docs/pricing), [Mistral](https://docs.mistral.ai/inference/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) rate tables. The reproduced totals were $316 before changes, $29.60 after the original recommendation and $164 after tightening chat quality.
