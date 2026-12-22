@@ -770,3 +770,144 @@ details[open] summary svg:last-child {
   line-height: 1.45;
   margin: 12px 0;
 }
+.intro p {
+  max-width: 660px;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.editorTitle {
+  margin-bottom: 10px;
+}
+.editorOptions {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.editorOptions + .line {
+  margin-top: 7px;
+}
+.aiStart,
+.primary {
+  padding: 10px 15px;
+  background: var(--green);
+  border-radius: 9px;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+}
+.aiStart:hover:not(:disabled),
+.primary:hover:not(:disabled) {
+  background: #005f45;
+  color: white;
+}
+.intake {
+  max-width: 750px;
+  margin: 0 auto 70px;
+}
+.intake .row {
+  flex-wrap: wrap;
+}
+.intake h2:focus {
+  outline: none;
+}
+.intake form {
+  margin-top: 24px;
+}
+.intake textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 155px;
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid #bfcfc6;
+  font:
+    16px/1.55 DM,
+    Arial,
+    sans-serif;
+  color: inherit;
+  background: #fffefa;
+}
+.intake p,
+.intake blockquote,
+.confirm {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 15px 0;
+  color: var(--muted);
+}
+.intake .error {
+  color: #9e3222;
+}
+.intake blockquote {
+  padding: 12px;
+  background: #f6f8f4;
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--green);
+}
+.intake .primary {
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+}
+.intake .quiet {
+  color: var(--green);
+}
+.intake .manual {
+  margin: 12px auto 0;
+}
+.reviewLine {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px;
+  margin: 20px 0;
+}
+.reviewLine legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.origin {
+  font-size: 11px;
+  color: var(--muted);
+  background: #f1f3ef;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.origin.Inferred,
+.origin.Default {
+  color: #855100;
+  background: #fff2ce;
+}
+.origin.Required {
+  color: #953d1c;
+  background: #fff0e9;
+}
+.origin.Edited {
+  color: #005f45;
+  background: var(--mint);
+}
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.confirm input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+@media (max-width: 540px) {
+  .aiStart {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  .reviewLine .two {
+    grid-template-columns: 1fr;
+  }
+  .intake .row {
+    gap: 5px;
+  }
+}
