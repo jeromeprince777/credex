@@ -6,7 +6,7 @@ Token Receipt helps founding engineers at seed-stage SaaS companies understand a
 
 ## Try it
 
-The sample costs $316.00 a month at standard rates. Open **Show the math** and clear **Cache**. Monthly savings should fall from $168.80 to $152.00 while batching and the model change stay in effect.
+The sample costs $316.00 a month at standard rates. Open **Show the math** and turn off **Switching** to see partial routing. Then turn off **Routing**. The existing models save $96.80 through batch and cache alone. Clear saved data to restore the default $286.40 estimate.
 
 ![Editable workloads and their monthly receipt](docs/receipt-1440.png)
 
@@ -29,7 +29,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:3000. No environment variables, keys or accounts are required to calculate. See [.env.example](.env.example). Workload edits are lost on reload.
+Open http://localhost:3000. No environment variables, keys or accounts are required to calculate. See [.env.example](.env.example). Valid structured edits persist in browser local storage. Use **Clear saved data** on shared devices.
 
 ```sh
 pnpm lint
@@ -52,4 +52,4 @@ Run `pnpm preview` after building to serve the exported site locally on port 878
 
 ## Scope
 
-This first increment compares three OpenAI models on short-context text workloads. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). Additional providers, routing, saved form state, AI intake, public reports, social cards, leads and email are outstanding. Codex assisted with implementation, tests, source checks and documentation.
+Compare 18 text models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together. DeepSeek lists two distinct text options. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). AI intake, public reports, social cards, leads and email are outstanding. Codex assisted with implementation, tests, source checks and documentation.

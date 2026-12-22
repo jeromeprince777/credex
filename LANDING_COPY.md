@@ -12,7 +12,7 @@
 
 ### Is my data stored?
 
-The calculator keeps edits in the current tab. Reloading restores the sample. Hosting infrastructure can receive normal page request metadata.
+The calculator stores valid workload fields and calculation settings on this device. Clear saved data removes them and restores the sample. Hosting infrastructure can receive normal page request metadata.
 
 ### How accurate is this?
 
@@ -20,7 +20,7 @@ It estimates standard text charges from published prices and average token count
 
 ### Can I check a model change?
 
-Open Show the math and turn off switching to compare the estimate with your existing models.
+Open Show the math and turn off switching and routing to compare the estimate with your existing models.
 
 ### Does every repeated prompt save money?
 
