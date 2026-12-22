@@ -238,5 +238,53 @@
     "lcpMs": 1170,
     "consoleErrors": 0,
     "stylesheet": "inline"
+  },
+  {
+    "release": "7fad39c",
+    "url": "https://token-receipt-jerome.jeromeprince777.workers.dev/?build=7fad39c",
+    "started": "2026-12-22T09:05:51.376Z",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "lighthouse": "13.9.1",
+    "benchmarkIndex": 3160.5,
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "tbtMs": 105,
+    "lcpMs": 1016,
+    "consoleErrors": 0,
+    "stylesheet": "0c6lerawst8e4.css"
+  },
+  {
+    "release": "7fad39c",
+    "url": "https://token-receipt-jerome.jeromeprince777.workers.dev/?build=7fad39c",
+    "started": "2026-12-22T09:06:01.231Z",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "lighthouse": "13.9.1",
+    "benchmarkIndex": 3184,
+    "performance": 98,
+    "accessibility": 100,
+    "best-practices": 100,
+    "tbtMs": 151,
+    "lcpMs": 1053,
+    "consoleErrors": 0,
+    "stylesheet": "0c6lerawst8e4.css"
+  },
+  {
+    "release": "7fad39c",
+    "url": "https://token-receipt-jerome.jeromeprince777.workers.dev/?build=7fad39c",
+    "started": "2026-12-22T09:06:09.657Z",
+    "formFactor": "mobile",
+    "throttling": "simulate",
+    "lighthouse": "13.9.1",
+    "benchmarkIndex": 3205,
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "tbtMs": 130,
+    "lcpMs": 1020,
+    "consoleErrors": 0,
+    "stylesheet": "0c6lerawst8e4.css"
   }
 ]
