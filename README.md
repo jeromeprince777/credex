@@ -4,6 +4,10 @@
 
 Token Receipt helps founding engineers at seed-stage SaaS companies understand a jump in their LLM bill. Describe a workload in plain English or edit a support bot and its overnight tagging job to see which changes could reduce monthly spend and what each estimate assumes.
 
+[Watch the demo video · 2 min 6 sec](https://token-receipt-jerome.jeromeprince777.workers.dev/demo) · [GitHub release with MP4 and captions](https://github.com/jeromeprince777/credex/releases/tag/demo-v1) · [Read the transcript](docs/demo-transcript.md)
+
+The walkthrough uses the live app with sample inputs, edited screen captures and synthetic narration. The AI review leaves the monthly ticket total open for confirmation. Requiring frontier quality for chat brings the [shareable savings estimate](https://token-receipt-jerome.jeromeprince777.workers.dev/r/b3275746-7bec-46f0-b915-f1766a8967b3) down to $152.
+
 ## Try it
 
 Select **Describe with AI** on the live site, load the example and choose **Review my workload**. Check the difference between the monthly chats and the nightly job with an uncertain total. Only submit non-sensitive descriptions. To avoid inference entirely, use the prefilled editor.
@@ -22,7 +26,7 @@ The sample costs $316.00 a month at standard rates. Open **Show the math** and t
 
 </details>
 
-Screenshots from the public build on 22 December 2026. Demo video pending.
+Screenshots from the public build on 22 December 2026.
 
 ## Quick start
 
