@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Share from "./share";
-import { offer, usd } from "../lib/sharing";
+import { explain, offer, usd } from "../lib/sharing";
 import {
   ChevronDown,
   ArrowDownRight,
@@ -161,6 +161,8 @@ export default function Receipt({
                 {r.selected.model.name}
                 {r.batch.gt(0) ? " + batch" : ""}
                 {r.cache.gt(0) ? " + cache" : ""} · {usd(r.selected.total)}/mo
+                <br />
+                {explain(r)}
               </small>
             )}
           </div>
@@ -236,8 +238,9 @@ export default function Receipt({
               />
             </label>
             <small>
-              Peak rates are double. Weekdays 01–04 and 06–10 UTC, excluding
-              Chinese public holidays. Default assumes roughly uniform traffic.
+              Only direct DeepSeek rates double. Weekdays 01–04 and 06–10 UTC,
+              excluding Chinese public holidays. Default assumes roughly uniform
+              traffic.
             </small>
             {bill.lines.map((r, i) => {
               const l = lines[i],
@@ -270,6 +273,8 @@ export default function Receipt({
                   ))}
                   <p>
                     <strong>After changes · {usd(r.selected.total)}/mo</strong>
+                    <br />A hypothetical 20% Meterline discount on this line
+                    would save another {usd(r.meterline)}.
                   </p>
                   {r.route ? (
                     <p>

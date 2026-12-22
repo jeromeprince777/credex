@@ -1,6 +1,6 @@
 # Automated checks
 
-Run `pnpm test` for all 18 tests in `src/lib/cost.test.ts`. Each name below is in the monthly receipt or multi-provider strategies suite.
+Run `pnpm test` for all 19 tests in `src/lib/cost.test.ts`. Each name below is in the monthly receipt or multi-provider strategies suite.
 
 | Test | Coverage |
 |---|---|
@@ -16,11 +16,12 @@ Run `pnpm test` for all 18 tests in `src/lib/cost.test.ts`. Each name below is i
 | covers the published catalogue without alias duplicates | Unique IDs and provider counts |
 | applies Haiku bands to the entire request | Boundary at 100,000 and 100,001 input |
 | weights DeepSeek peak rates for reads and ordinary input | Weighted rates and invalid peak share |
+| prices the hosted Flash checkpoint separately from native peak traffic | Flat Together pricing, provider pairing and unsupported discounts |
 | filters context and validates real model pairs | Combined context and mismatched provider |
 | rounds Mistral cache reads down to whole blocks | 64-token blocks |
 | separates full replacement and routing | Independent segment pricing and exclusive attribution |
 | blocks routing at frontier and below the task threshold | Both legs must qualify |
-| reconciles every model and odd split at extreme volumes | Quantities and deltas across all 18 models |
+| reconciles every model and odd split at extreme volumes | Quantities and deltas across all 19 models |
 | matches the cross-provider hand check | $21.60 chat plus $8 batch |
 
 Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pnpm e2e` for `tests/manual.spec.ts`. The default target is the local Cloudflare emulator. Set TEST_URL to the public preview to retest remotely.
@@ -30,7 +31,7 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | reviews the sample at 375px | Mobile totals, keyboard disclosure, individual controls and horizontal overflow |
 | reviews the sample at 1440px | Desktop totals, keyboard disclosure, individual controls and horizontal overflow |
 | corrects invalid volume and restores the example | Invalid state, edit, reset, duplicate and remove |
-| persists valid structured edits and clears them | Reload models, routing share, toggles and clear |
+| persists valid structured edits and clears them | Differentiate direct and hosted Flash, reload models, routing share, toggles and clear |
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 | protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
@@ -39,13 +40,15 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 
 ## Intake checks
 
-Run `pnpm test` for the following 11 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
+Run `pnpm test` for the following 13 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
 
 | Test | Coverage |
 |---|---|
 | keeps volumes distinct and requires an ambiguous period | Two jobs, inferred provider, invented precision removed |
 | rejects malformed, excessive and mismatched model output | Invalid JSON, excess lines, extra keys, unknown ID, bad pair and bounds |
 | does not accept an invented monthly conversion | Unsupported multiplication of 200k |
+| keeps the documented extraction schema in sync with the runtime | Parses the exact JSON in PROMPTS.md |
+| requires confirmation when direct Flash is inferred for a hosted checkpoint | Prevents cross-host mispricing |
 | bounds the complete request including schema and instructions | Serialized provider request size |
 | admits exactly one concurrent request for the last hold | 20 racing reservations on one SQLite connection with one hold available |
 | carries uncertainty across midnight and settles only confirmed usage once | UTC overlap, missing usage, duplicate settlement |
@@ -69,7 +72,7 @@ Run `pnpm build` and `pnpm e2e` for the following seven scenarios in `tests/inta
 
 ## Report and contact checks
 
-Run `pnpm test` for seven additional cases in `src/worker/reports.test.ts`. These use the second SQLite migration, a test renderer and a substituted email transport.
+Run `pnpm test` for ten additional cases in `src/worker/reports.test.ts`. These use the second SQLite migration, a test renderer and a substituted email transport.
 
 | Test | Coverage |
 |---|---|
@@ -79,6 +82,9 @@ Run `pnpm test` for seven additional cases in `src/worker/reports.test.ts`. Thes
 | validates lead size, consent, identity, intent and report existence | Invalid email, excessive length, control characters, invalid choices, missing report, body caps |
 | limits report and lead traffic independently across concurrent requests | Separate fixed windows per client |
 | deduplicates simultaneous emails and delivers only the public link to the provider | Single send, correct URL, minimum provider payload and final state |
+| persists final failure after three ambiguous sends without a fourth attempt | Timeouts, terminal D1 status and deduplication |
+| respects an active final send and closes its expired lease | Concurrent last attempt and worker interruption |
+| keeps local browser submissions offline even with sender secrets | Local end-to-end request with zero send attempts |
 | reuses the provider key on retry and stops before expiry | Rate-limited transport and 23-hour cutoff |
 
 Run `pnpm build` and `pnpm e2e` for three cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
@@ -125,3 +131,7 @@ A clean worktree at 2a19577 passed the frozen install, lint, TypeScript, all 36 
 The deployed AI intake returned two lines from the sample. The first capture attempt used the wrong field label in the recording script. A second capture used the correct label. Both requests reached the provider. The D1 ledger then showed seven settled calls totalling 269 neurons including margins. No email was sent. The video shows the disabled state.
 
 A separate link scan fetched all 45 distinct public HTTPS targets found in the root Markdown documents and received HTTP 200 after redirects. HTTP status alone cannot confirm a price. The sample uses the linked [OpenAI](https://developers.openai.com/api/docs/pricing), [Mistral](https://docs.mistral.ai/inference/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) rate tables. The reproduced totals were $316 before changes, $29.60 after the original recommendation and $164 after tightening chat quality.
+
+## Receipt and delivery checks on 2026-12-22
+
+At cb726c6, lint, type-check, 42 unit tests, the production build and 19 local Chromium tests passed. The sample explains $134.40 of chat savings and $144.00 plus $8.00 on tagging. The two hypothetical commitment amounts ($4.32 and $1.60) reconcile to 20% of $29.60. The hosted checkpoint test prices 1,000 requests at 2,000 input and 500 output tokens at $1.20 with either peak setting. All delivery tests use synthetic data. A third timeout now closes the record, and local browser requests stay offline even if sender credentials exist.

@@ -7,9 +7,13 @@ for (const width of [375, 1440]) {
     const receipt = page.getByRole("complementary");
     await expect(receipt).toContainText("$286.40");
     await expect(receipt).toContainText("$3,436.80");
+    await expect(receipt).toContainText(
+      "Lower token rates save $144.00 and batching delayed work saves $8.00.",
+    );
     await page.locator("summary").press("Enter");
     await page.getByRole("checkbox", { name: "switching" }).uncheck();
     await expect(receipt).toContainText("Route 10,000");
+    await expect(receipt).toContainText("Routing routine requests saves");
     await page.getByRole("checkbox", { name: "routing" }).uncheck();
     await expect(receipt).toContainText("20000 cold");
     await expect(receipt).toContainText("$96.80");
@@ -44,6 +48,11 @@ test("persists valid structured edits and clears them", async ({ page }) => {
   await page.goto("/");
   const provider = page.getByRole("combobox", { name: "Provider" });
   const model = page.getByRole("combobox", { name: "Model" });
+  await provider.selectOption("DeepSeek");
+  await expect(page.getByText(/DeepSeek offers Pro/)).toBeVisible();
+  await provider.selectOption("Together");
+  await model.selectOption("deepseek-ai/DeepSeek-V4.1-Flash-1017");
+  await expect(page.getByText(/Together bills this checkpoint/)).toBeVisible();
   await provider.selectOption("DeepSeek");
   await model.selectOption("deepseek-flash");
   await page.getByRole("slider", { name: /Easy requests/ }).press("ArrowRight");

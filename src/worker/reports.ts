@@ -1,6 +1,6 @@
-import { checked, sources, tasks, version } from "../lib/catalogue";
+import { checked, sources, splits, tasks, version } from "../lib/catalogue";
 import { calculate } from "../lib/cost";
-import { reportInput, offer, usd } from "../lib/sharing";
+import { explain, reportInput, offer, usd } from "../lib/sharing";
 import type { Database } from "./ledger";
 
 // Persist the public projection only. Never spread a request into a snapshot.
@@ -40,6 +40,9 @@ export function snapshot(raw: unknown) {
         after: usd(r.selected.total),
         savings: usd(r.savings),
         strategy: r.selected.kind,
+        reason: explain(r),
+        routingNote: splits[tasks.indexOf(l.task)].why,
+        meterline: usd(r.meterline),
         feasible: r.feasible,
         tradeoff: r.selected.model.tradeoff,
         legs: r.selected.legs.map((t) => ({
@@ -60,16 +63,14 @@ export function snapshot(raw: unknown) {
           read: t.rates.cache?.read.toString(),
           write: t.rates.cache?.write.toString(),
         })),
-        alternatives: r.candidates
-          .slice(0, 3)
-          .map((p) => ({
-            model: p.model.name,
-            tier: ["Basic", "Standard", "Frontier"][
-              p.model.tiers[tasks.indexOf(l.task)]
-            ],
-            price: usd(p.total),
-            tradeoff: p.model.tradeoff,
-          })),
+        alternatives: r.candidates.slice(0, 3).map((p) => ({
+          model: p.model.name,
+          tier: ["Basic", "Standard", "Frontier"][
+            p.model.tiers[tasks.indexOf(l.task)]
+          ],
+          price: usd(p.total),
+          tradeoff: p.model.tradeoff,
+        })),
       };
     }),
   };

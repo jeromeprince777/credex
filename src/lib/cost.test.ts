@@ -42,6 +42,7 @@ describe("monthly receipt", () => {
   it("reconciles the hand calculation", () => {
     const result = compare(line, [a, b]);
     const sum = summarise([result]);
+    expect(result.meterline.eq(sum.meterline)).toBe(true);
     expect(
       [
         result.before,
@@ -134,7 +135,7 @@ describe("multi-provider strategies", () => {
     expect(new Set(models.map((m) => m.id)).size).toBe(models.length);
     expect(
       providers.map((p) => models.filter((m) => m.provider === p).length),
-    ).toEqual([3, 4, 3, 3, 2, 3]);
+    ).toEqual([3, 4, 3, 3, 2, 4]);
     for (const model of models) expect(model.tiers).toHaveLength(6);
   });
   it("applies Haiku bands to the entire request", () => {
@@ -152,6 +153,26 @@ describe("multi-provider strategies", () => {
     expect(ratesFor(flash, 1000, 20).input.toNumber()).toBe(0.18);
     expect(ratesFor(flash, 1000, 100).cache!.read.toNumber()).toBe(0.006);
     expect(() => calculate(example, { ...defaults, peak: 101 })).toThrow();
+  });
+  it("prices the hosted Flash checkpoint separately from native peak traffic", () => {
+    const line = {
+      ...example[0],
+      provider: "Together",
+      model: "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      requests: 1000,
+      input: 2000,
+      output: 500,
+      batch: 100,
+      prefix: 100,
+    };
+    for (const peak of [0, 100]) {
+      const r = calculate([line], { ...defaults, peak }).lines[0];
+      expect(r.before.toNumber()).toBe(1.2);
+      expect(
+        r.candidates.find((p) => p.kind === "stay")?.total.toNumber(),
+      ).toBe(1.2);
+    }
+    expect(() => calculate([{ ...line, provider: "DeepSeek" }])).toThrow();
   });
   it("filters context and validates real model pairs", () => {
     const big = { ...example[0], input: 131000 };

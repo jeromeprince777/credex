@@ -1,6 +1,6 @@
 # Prices used in Token Receipt
 
-Catalogue `2026-12-22.2` covers standard global text API rates in USD. These are published prices. No authenticated inference call was made to check account access.
+Catalogue `2026-12-22.3` covers standard global text API rates in USD. These are published prices. No authenticated inference call was made to check account access.
 
 ## OpenAI
 - GPT-6.3 Astra: input $8 / output $40 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra — checked 2026-12-22
@@ -58,8 +58,9 @@ Peak doubles every rate on weekdays 01:00–04:00 and 06:00–10:00 UTC except C
 - Meta Muse Spark Open 816B A42B: input $1.25 / output $4.25 per 1M tokens — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
 - Meta Muse Glimmer 30B: input $0.35 / output $1.50 per 1M tokens — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
 - Qwen3.5 9B: input $0.17 / output $0.25 per 1M tokens — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
+- DeepSeek V4.1 Flash 1017 (FP8): input $0.30 / output $1.20 per 1M tokens — https://docs.together.ai/docs/serverless/models — checked 2026-12-22
 
-Context windows are 1,048,576, 131,072 and 262,144 respectively. No assumed cache saving because matching conditions were not verified. [Batch](https://docs.together.ai/docs/inference/batch/overview) lists no discount for these three. Checked 2026-12-22.
+Context windows are 1,048,576, 131,072, 262,144 and 1,000,000 respectively. Flash 1017 is an earlier checkpoint with a published cached rate of $0.006 per million. Its standard Together rates fall between direct off-peak Flash 1214 and Pro. Billing, data handling and model versions differ. Direct peak multipliers do not apply. No assumed cache saving because matching conditions were not verified. [Batch](https://docs.together.ai/docs/inference/batch/overview) lists no discount for these four. Checked 2026-12-22.
 
 ## Scope across providers
 

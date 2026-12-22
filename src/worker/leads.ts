@@ -8,6 +8,7 @@ type RecordRow = {
   id: string;
   delivery: Status;
   first_attempt: number | null;
+  last_attempt: number | null;
   attempts: number;
 };
 
@@ -27,7 +28,7 @@ export async function saveLead(
  (id,report_id,email,company,role,spend,intent,created,delivery) VALUES(?,?,?,?,?,?,?,?,'pending')
  ON CONFLICT(report_id,email) DO UPDATE SET intent=CASE WHEN excluded.intent='save'
  THEN private_leads.intent ELSE excluded.intent END
- RETURNING id,delivery,first_attempt,attempts`,
+ RETURNING id,delivery,first_attempt,last_attempt,attempts`,
     )
     .bind(
       crypto.randomUUID(),
@@ -42,13 +43,28 @@ export async function saveLead(
     .first()) as RecordRow;
   if (row.delivery === "accepted" || row.delivery === "failed")
     return row.delivery;
-  if (!mail.RESEND_API_KEY || !mail.REPORT_FROM) return "pending";
+  if (
+    row.delivery === "sending" &&
+    row.last_attempt !== null &&
+    row.last_attempt >= now - 60000
+  )
+    return "sending";
   // Resend retains keys for 24 hours. Never repeat an ambiguous send outside that window.
   if (
     row.first_attempt !== null &&
     (now - row.first_attempt >= 23 * 3600000 || row.attempts >= 3)
-  )
-    return "failed";
+  ) {
+    // Never overwrite an accepted send or a newer lease.
+    const closed = await db
+      .prepare(
+        `UPDATE private_leads SET delivery='failed' WHERE id=? AND
+       (delivery='retry' OR (delivery='sending' AND last_attempt<?)) RETURNING id`,
+      )
+      .bind(row.id, now - 60000)
+      .first();
+    return closed ? "failed" : "sending";
+  }
+  if (!mail.RESEND_API_KEY || !mail.REPORT_FROM) return "pending";
   if (
     !(await takeSlot(
       db,
@@ -60,15 +76,15 @@ export async function saveLead(
     ))
   )
     return "retry";
-  const claimed = await db
+  const claimed = (await db
     .prepare(
       `UPDATE private_leads SET delivery='sending',attempts=attempts+1,
  first_attempt=coalesce(first_attempt,?), last_attempt=? WHERE id=? AND attempts<3
  AND (delivery IN ('pending','retry') OR (delivery='sending' AND last_attempt<?))
- RETURNING id`,
+ RETURNING attempts`,
     )
     .bind(now, now, row.id, now - 60000)
-    .first();
+    .first()) as { attempts: number } | null;
   if (!claimed) return "sending";
   const url = origin + "/r/" + data.reportId;
   let status: Status = "retry";
@@ -104,6 +120,7 @@ export async function saveLead(
   } catch {
     /* Ambiguous delivery. A retry will use the same provider key. */
   }
+  if (status === "retry" && claimed.attempts >= 3) status = "failed";
   await db
     .prepare(
       "UPDATE private_leads SET delivery=?,provider_id=? WHERE id=? AND delivery='sending' AND last_attempt=?",

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import {
   example,
+  hostedFlash,
   models,
   providers,
   splits,
@@ -312,6 +313,19 @@ export default function Home() {
                               </select>
                             </label>
                           </div>
+                          {line.provider === "DeepSeek" && (
+                            <small className="hint">
+                              DeepSeek offers Pro and Flash directly. For the
+                              earlier Flash 1017 checkpoint, select Together as
+                              provider.
+                            </small>
+                          )}
+                          {line.model === hostedFlash && (
+                            <small className="hint">
+                              Together bills this checkpoint at flat rates.
+                              Direct DeepSeek peak pricing does not apply.
+                            </small>
+                          )}
                           <div className="two">
                             <label>
                               Task type

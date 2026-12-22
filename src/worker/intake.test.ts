@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { exampleText, validateExtraction } from "../lib/intake";
 import { BUDGET, DAY, HOLD, reserve, settle, type Database } from "./ledger";
 import { handle, type Bindings } from "./index";
-import { payload } from "./prompt";
+import { payload, schema } from "./prompt";
 
 function database() {
   const sql = new DatabaseSync(":memory:");
@@ -113,6 +113,22 @@ it("does not accept an invented monthly conversion", () => {
     validateExtraction({ lines: [{ ...line, requests: 6000000 }] }, exampleText)
       .lines[0].requests,
   ).toBeNull();
+});
+it("keeps the documented extraction schema in sync with the runtime", () => {
+  const json = readFileSync("PROMPTS.md", "utf8")
+    .split("```json")[1]
+    .split("```")[0];
+  expect(JSON.parse(json)).toEqual(schema);
+});
+it("requires confirmation when direct Flash is inferred for a hosted checkpoint", () => {
+  const description =
+    "Together DeepSeek V4.1 Flash 1017 handles 40k chats monthly.";
+  const parse = (model: string, provider: string) =>
+    validateExtraction({ lines: [{ ...line, model, provider }] }, description)
+      .lines[0].model;
+  expect(parse("deepseek-flash", "DeepSeek")).toBeNull();
+  const hosted = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+  expect(parse(hosted, "Together")).toBe(hosted);
 });
 it("bounds the complete request including schema and instructions", () => {
   expect(
