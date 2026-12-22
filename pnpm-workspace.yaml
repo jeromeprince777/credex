@@ -1,0 +1,9 @@
+allowBuilds:
+  sharp: true
+  esbuild: true
+  workerd: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.67.1'
+  - miniflare@5.20261217.1
+  - wrangler@4.176.2
