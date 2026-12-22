@@ -1,4 +1,5 @@
-import type Decimal from "decimal.js";
+import Share from "./share";
+import { offer, usd } from "../lib/sharing";
 import {
   ChevronDown,
   ArrowDownRight,
@@ -9,10 +10,6 @@ import {
 import { checked, sources, tasks, type Line } from "../lib/catalogue";
 import { calculate, defaults, levers, type Traffic } from "../lib/cost";
 
-function usd(value: Decimal) {
-  if (value.gt(0) && value.lt(0.01)) return "<$0.01";
-  return "$" + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
 function Rates({ leg, line }: { leg: Traffic; line: Line }) {
   const { model, rates, batched, requests, hits, writes, prefix } = leg;
   const c = rates.cache;
@@ -327,6 +324,12 @@ export default function Receipt({
           </p>
         </div>
       </details>
+      <Share
+        key={JSON.stringify([lines, options])}
+        lines={lines}
+        options={options}
+        intent={offer(bill.savings)}
+      />
       <div className="paperEnd">
         <span className="barcode" />
         <span>ESTIMATE ONLY</span>
