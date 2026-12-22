@@ -105,3 +105,17 @@ for (const [error, status] of [
     await expect(page.getByRole("complementary")).toBeVisible();
   });
 }
+test("separates intake field names from status when styles are unavailable", async ({
+  page,
+}) => {
+  await page.route("**/*.css", (route) => route.abort());
+  await page.route("**/api/intake", (route) =>
+    route.fulfill({ json: { lines: [chat] } }),
+  );
+  await open(page);
+  const task = page.getByRole("combobox", { name: /^Task/ });
+  await expect(task).toHaveAccessibleName("Task Inferred");
+  await task.selectOption("RAG / Q&A");
+  await expect(task).toHaveAccessibleName("Task Edited");
+  await expect(task).toHaveValue("RAG / Q&A");
+});

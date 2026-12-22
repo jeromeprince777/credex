@@ -86,8 +86,7 @@ function ReviewLine({
     const status = source(row, k);
     return (
       <span className="row">
-        {title}
-        <span className={"origin " + status}>{status}</span>
+        {title} <span className={"origin " + status}>{status}</span>
       </span>
     );
   };

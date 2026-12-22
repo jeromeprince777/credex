@@ -59,10 +59,11 @@ Run `pnpm test` for the following 13 tests in `src/worker/intake.test.ts` alongs
 | times out without retrying or releasing the hold | One call, 504 and unchanged reservation |
 | keeps thousands separators and an explicit zero wait share | Per-line period evidence and zero percentages |
 
-Run `pnpm build` and `pnpm e2e` for the following seven scenarios in `tests/intake.spec.ts` alongside the manual suite. They intercept only the intake request, including when TEST_URL points to production.
+Run `pnpm build` and `pnpm e2e` for the following eight scenarios in `tests/intake.spec.ts` alongside the manual suite. They substitute the intake response even on production. The label test also blocks CSS.
 
 | Test | Coverage |
 |---|---|
+| separates intake field names from status when styles are unavailable | With CSS blocked, the task label keeps a space before both Inferred and Edited |
 | corrects two extracted lines before pricing | 375px, inferred fields, correction, required confirmation, receipt, local privacy |
 | recovers manual edits after disabled | Missing binding |
 | recovers manual edits after limit | Throttling or daily allowance |
@@ -115,6 +116,7 @@ Lighthouse 13.9.1 with Chrome 158 in headless mode, default mobile simulation an
 | Same change after rollout | 85, 89, 85 | 100 | 100 |
 | After asset retention | 80, 82, 86 | 100 | 100 |
 | Editor at 89ae5e5 | 99, 100, 99 | 100 | 100 |
+| [Editor at 7fad39c](https://token-receipt-jerome.jeromeprince777.workers.dev/?build=7fad39c) | 99, 98, 99 | 100 | 100 |
 | [Shared sample](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3) at 89ae5e5 | 100 | 100 | 100 |
 
 [Individual measurements](docs/mobile-audits.json) include UTC timestamps, file versions, blocking time and host benchmark index. The first rollout requested an older stylesheet and received JSON. After changing deployment, both stylesheet versions returned 200 with CSS. After deferring offscreen layout the last three editor runs registered 110, 90 and 126 ms of blocking. The machine benchmark index also roughly doubled, so the performance difference cannot be attributed to code alone. These are lab scores. Repeat on the submission build.
@@ -143,3 +145,9 @@ At cb726c6, lint, type-check, 42 unit tests, the production build and 19 local C
 At 2cd4d65, lint, type-check, build, 42 unit tests and 21 local Chromium tests passed. In a separate comparison against 9dd1d43, 684 model, task, volume and switch configurations produced identical serialized prices, contributions, model rankings and route choices. For five local batches of 500 example calculations, median time fell from 404 ms to 189 ms. This measures engine execution only.
 
 The earlier 9dd1d43 production run scored 84 for performance alongside browser tests. Isolated performance scores were 85, 83 and 98, with 100 for accessibility and best practices on all four. One share action stalled during rollout. Three later loads of the editor, including the original query URL, enabled it within 2.4 seconds. The cause of the stall was unconfirmed. The recovery test deliberately interrupts script loading and restores 54,321 requests through the plain reload link.
+
+## Label regression on 2026-12-22
+
+The first live browser run after 7fad39c had 19 passes, one local-only skip and one failure. RAG was selected but the browser reported “TaskEdited”. Blocking styles reproduced “TaskInferred” instead of “Task Inferred”. Explicit whitespace in the markup makes the accessible name independent of layout. At 6a86c25, lint, type-check, build, 42 unit tests and 22 local browser cases passed, including both statuses without styles.
+
+During rollout, three Lighthouse runs on the default URL loaded the previous stylesheet 21w9nhlq4kg6n.css. The results in the table for 7fad39c use the query URL, with 0c6lerawst8e4.css verified in all three network traces. Benchmark indices were over 3,100. Comparing with a slower host cannot isolate the effect of the calculator change.
