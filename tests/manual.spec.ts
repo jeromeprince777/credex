@@ -104,3 +104,28 @@ test("flags context overflow and preserves the last valid edit", async ({
     "meta-models/Muse-Glimmer-30B",
   );
 });
+
+test("protects the initial sample until the draft is ready", async ({
+  page,
+}) => {
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const requests = page.locator('input[type="number"]').first();
+  try {
+    await expect(requests).toBeDisabled({ timeout: 3000 });
+    await expect(page.locator("#describe")).toBeDisabled();
+  } finally {
+    resume();
+  }
+  await expect(requests).toBeEnabled();
+  await requests.fill("12345");
+  await page.reload();
+  await expect(requests).toHaveValue("12345");
+});
