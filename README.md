@@ -90,4 +90,4 @@ With an authorised inbox, create a new example link, submit the private form onc
 
 ## Scope
 
-Compare 18 text models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together. DeepSeek lists two distinct text options. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). Public reports include traffic, prices and assumptions. Contact fields are private. Live email verification is outstanding. Codex assisted with implementation, tests, source checks and documentation.
+Compare 19 text models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together. DeepSeek lists two distinct direct text options. The earlier Flash 1017 checkpoint is separately billed by Together. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). Public reports include traffic, prices and assumptions. Contact fields are private. Live email verification is outstanding. Codex assisted with implementation, tests, source checks and documentation.

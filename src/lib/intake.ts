@@ -80,7 +80,13 @@ export function validateExtraction(
   for (const line of result.lines) {
     const model = models.find((m) => m.id === line.model);
     if (model) {
+      // A version suffix or named host changes the bill even if the family matches.
+      const ambiguousFlash =
+        model.id === "deepseek-flash" &&
+        (/flash[\s-]*1017\b/i.test(description) ||
+          /\btogether\b/i.test(description));
       if (
+        ambiguousFlash ||
         ![model.name, model.id].some((name) =>
           normalise(description).includes(normalise(name)),
         )

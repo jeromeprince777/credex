@@ -1,6 +1,6 @@
 # Automated checks
 
-Run `pnpm test` for all 18 tests in `src/lib/cost.test.ts`. Each name below is in the monthly receipt or multi-provider strategies suite.
+Run `pnpm test` for all 19 tests in `src/lib/cost.test.ts`. Each name below is in the monthly receipt or multi-provider strategies suite.
 
 | Test | Coverage |
 |---|---|
@@ -16,11 +16,12 @@ Run `pnpm test` for all 18 tests in `src/lib/cost.test.ts`. Each name below is i
 | covers the published catalogue without alias duplicates | Unique IDs and provider counts |
 | applies Haiku bands to the entire request | Boundary at 100,000 and 100,001 input |
 | weights DeepSeek peak rates for reads and ordinary input | Weighted rates and invalid peak share |
+| prices the hosted Flash checkpoint separately from native peak traffic | Flat Together pricing, provider pairing and unsupported discounts |
 | filters context and validates real model pairs | Combined context and mismatched provider |
 | rounds Mistral cache reads down to whole blocks | 64-token blocks |
 | separates full replacement and routing | Independent segment pricing and exclusive attribution |
 | blocks routing at frontier and below the task threshold | Both legs must qualify |
-| reconciles every model and odd split at extreme volumes | Quantities and deltas across all 18 models |
+| reconciles every model and odd split at extreme volumes | Quantities and deltas across all 19 models |
 | matches the cross-provider hand check | $21.60 chat plus $8 batch |
 
 Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pnpm e2e` for `tests/manual.spec.ts`. The default target is the local Cloudflare emulator. Set TEST_URL to the public preview to retest remotely.
@@ -30,7 +31,7 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | reviews the sample at 375px | Mobile totals, keyboard disclosure, individual controls and horizontal overflow |
 | reviews the sample at 1440px | Desktop totals, keyboard disclosure, individual controls and horizontal overflow |
 | corrects invalid volume and restores the example | Invalid state, edit, reset, duplicate and remove |
-| persists valid structured edits and clears them | Reload models, routing share, toggles and clear |
+| persists valid structured edits and clears them | Differentiate direct and hosted Flash, reload models, routing share, toggles and clear |
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 | protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
@@ -39,13 +40,15 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 
 ## Intake checks
 
-Run `pnpm test` for the following 11 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
+Run `pnpm test` for the following 13 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
 
 | Test | Coverage |
 |---|---|
 | keeps volumes distinct and requires an ambiguous period | Two jobs, inferred provider, invented precision removed |
 | rejects malformed, excessive and mismatched model output | Invalid JSON, excess lines, extra keys, unknown ID, bad pair and bounds |
 | does not accept an invented monthly conversion | Unsupported multiplication of 200k |
+| keeps the documented extraction schema in sync with the runtime | Parses the exact JSON in PROMPTS.md |
+| requires confirmation when direct Flash is inferred for a hosted checkpoint | Prevents cross-host mispricing |
 | bounds the complete request including schema and instructions | Serialized provider request size |
 | admits exactly one concurrent request for the last hold | 20 racing reservations on one SQLite connection with one hold available |
 | carries uncertainty across midnight and settles only confirmed usage once | UTC overlap, missing usage, duplicate settlement |

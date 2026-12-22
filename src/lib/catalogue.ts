@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const version = "2026-12-22.2";
+export const version = "2026-12-22.3";
+export const hostedFlash = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
 export const checked = "2026-12-22";
 export const providers = [
   "OpenAI",
@@ -347,6 +348,17 @@ export const models: Model[] = [
     output: 0.25,
     tiers: [0, 0, 0, 0, -1, -1],
     tradeoff: "Validate extraction on rare fields.",
+  },
+  {
+    provider: "Together",
+    id: hostedFlash,
+    name: "DeepSeek V4.1 Flash 1017",
+    context: 1000000,
+    input: 0.3,
+    output: 1.2,
+    tiers: [1, 1, 1, 0, 0, 0],
+    tradeoff:
+      "Earlier FP8 checkpoint on Together. Recheck tool calls and data residency.",
   },
 ];
 export function fits(model: Model, input: number, output: number) {

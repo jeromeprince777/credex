@@ -45,6 +45,11 @@ test("persists valid structured edits and clears them", async ({ page }) => {
   const provider = page.getByRole("combobox", { name: "Provider" });
   const model = page.getByRole("combobox", { name: "Model" });
   await provider.selectOption("DeepSeek");
+  await expect(page.getByText(/DeepSeek offers Pro/)).toBeVisible();
+  await provider.selectOption("Together");
+  await model.selectOption("deepseek-ai/DeepSeek-V4.1-Flash-1017");
+  await expect(page.getByText(/Together bills this checkpoint/)).toBeVisible();
+  await provider.selectOption("DeepSeek");
   await model.selectOption("deepseek-flash");
   await page.getByRole("slider", { name: /Easy requests/ }).press("ArrowRight");
   await page.getByRole("button", { name: "Add workload" }).click();

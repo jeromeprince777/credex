@@ -26,7 +26,9 @@ Omit personal information. If no workload is present return no lines.
 
 The literal runtime expression is `JSON.stringify({ description })`. Source is [prompt.ts](src/worker/prompt.ts). Temperature is 0, streaming is off, and output is limited to 1,024 tokens. An empty array intentionally fails the minimum length and takes the user back to manual entry. Longer workloads can be added manually.
 
-## Output schema in both versions
+## Current output schema
+
+Catalogue 2026-12-22.3 added Together's Flash 1017 ID to the enum below. Earlier runs of both prompts omitted that ID. The server asks for model confirmation when an extraction maps a hosted Flash 1017 description to direct Flash.
 
 The exact serialized schema comes from `z.toJSONSchema(extraction, { target: "draft-7" })` and is passed as `response_format.json_schema`. A missing value is null. The inferred array identifies deductions. The review distinguishes defaults, missing values, explicit entries, inferences and corrections. In addition to schema validation, the server checks numeric evidence in the description, checks percentages separately, requires the model name or ID to appear, and flags uncertain periods. These checks catch obvious inventions but cannot prove a number belongs to a particular job.
 
@@ -82,7 +84,8 @@ The exact serialized schema comes from `z.toJSONSchema(extraction, { target: "dr
                   "deepseek-flash",
                   "meta-models/Muse-Spark-Open-816B-A42B",
                   "meta-models/Muse-Glimmer-30B",
-                  "Qwen/Qwen3.5-9B"
+                  "Qwen/Qwen3.5-9B",
+                  "deepseek-ai/DeepSeek-V4.1-Flash-1017"
                 ]
               },
               {

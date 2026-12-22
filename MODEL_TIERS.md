@@ -19,6 +19,7 @@ The thresholds map cheapest that works to 0, good enough is fine to 1 and must s
 | [Ministral 3 3B](https://docs.mistral.ai/models/ministral-3-3b-25-12) | 0 | 0 | 0 | — | — | — |
 | [DeepSeek V4 Pro](https://api-docs.deepseek.com/quick_start/pricing) | 1 | 1 | 1 | 1 | 1 | 1 |
 | [DeepSeek V4.1 Flash](https://api-docs.deepseek.com/quick_start/pricing) | 1 | 1 | 1 | 0 | 0 | 0 |
+| [DeepSeek V4.1 Flash 1017 via Together](https://docs.together.ai/docs/serverless/models) | 1 | 1 | 1 | 0 | 0 | 0 |
 | [Muse Spark Open 816B](https://docs.together.ai/docs/serverless/models) | 1 | 1 | 1 | 1 | 1 | 1 |
 | [Muse Glimmer 30B](https://docs.together.ai/docs/serverless/models) | 1 | 1 | 1 | 0 | 0 | 0 |
 | [Qwen3.5 9B](https://docs.together.ai/docs/serverless/models) | 0 | 0 | 0 | 0 | — | — |
@@ -31,7 +32,7 @@ Anthropic describes Fable and Opus as demanding reasoning and agentic coding cho
 
 Mistral Large supports reasoning and agents. Small combines instruction following and code, with greater uncertainty on grounding and long tool sequences. For Ministral, limit trials to supervised short text. A provider's largest offering does not automatically clear the cross-provider frontier threshold.
 
-DeepSeek lists JSON, thinking and tools. Together lists structured output, tools and quantisation. These establish capabilities only. The Pro and Spark placements assume more headroom for multi-step errors. Flash and Glimmer receive a lower threshold on code, grounded answers and actions. Qwen is a basic candidate for short tasks with verifiable outputs. These are judgment calls with weak evidence for relative quality. Validate model access, structured output behaviour, context and representative examples before changing production.
+DeepSeek lists JSON, thinking and tools. Together lists structured output, tools and quantisation. These establish capabilities only. The Pro and Spark placements assume more headroom for multi-step errors. Both Flash checkpoints and Glimmer receive a lower threshold on code, grounded answers and actions. Qwen is a basic candidate for short tasks with verifiable outputs. These are judgment calls with weak evidence for relative quality. Validate model access, structured output behaviour, context and representative examples before changing production.
 
 ## Routing assumptions
 
