@@ -12,7 +12,7 @@
 
 ### Is my data stored?
 
-The calculator stores valid workload fields and calculation settings on this device. Clear saved data removes them and restores the sample. Cloudflare Workers AI processes submitted descriptions. The app does not save that text. It keeps a keyed IP digest and usage counters to limit abuse.
+The calculator stores valid workload fields and calculation settings on this device. Clear saved data removes them and restores the sample. Cloudflare Workers AI processes submitted descriptions. The app does not save that text. It keeps a keyed IP digest and usage counters to limit abuse. Creating a public link saves your structured workload, settings and estimate. Anyone with the link can read them. Optional contact details are saved privately. Clearing the device does not remove shared reports or requests.
 
 ### How accurate is this?
 

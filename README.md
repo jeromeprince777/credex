@@ -1,6 +1,6 @@
 # Token Receipt
 
-[Live Cloudflare preview](https://token-receipt-jerome.jeromeprince777.workers.dev)
+[Live Cloudflare preview](https://token-receipt-jerome.jeromeprince777.workers.dev) · [Shared example](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3) · [Social card](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3/card.png)
 
 Token Receipt helps founding engineers at seed-stage SaaS companies understand a jump in their LLM bill. Describe a workload in plain English or edit a support bot and its overnight tagging job to see which changes could reduce monthly spend and what each estimate assumes.
 
@@ -16,6 +16,7 @@ The sample costs $316.00 a month at standard rates. Open **Show the math** and t
 <summary>Phone view and calculation details</summary>
 
 ![Review showing inferred tasks and required monthly confirmation](docs/intake-review.png)
+![Public receipt with monthly and annual savings, changes and assumptions](docs/shared.png)
 ![Phone layout showing chat token counts and receipt](docs/receipt-375.png)
 ![Expanded receipt showing cache writes, model rates and batch costs](docs/math.png)
 
@@ -43,11 +44,11 @@ pnpm exec playwright install chromium --only-shell
 pnpm e2e
 ```
 
-Run `pnpm preview` after building to serve the exported site with the local Worker on port 8787. Both local modes intentionally keep AI off. The automated browser suite intercepts the extraction endpoint. No network inference is needed for tests.
+For sharing, run `pnpm preview` after building and open http://127.0.0.1:8787. This applies D1 migrations locally and serves the exported site with the Worker. The Next.js server on port 3000 only runs the editor. Both local modes intentionally keep AI off. The automated browser suite intercepts the extraction endpoint. No network inference is needed for tests.
 
 ### Cloudflare deployment
 
-Use an account with Workers AI and D1 available. Check free usage and plan limits first. Create your own database and replace the production Worker name, D1 name and database ID in `wrangler.jsonc` with your own values. Never copy another account's binding or secret.
+Use an account with Workers AI and D1 available. Check free usage and plan limits first. Create your own database and replace the production Worker name, D1 name, database ID and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash) in `wrangler.jsonc` with your own values. Never copy another account's binding or secret.
 
 ```sh
 pnpm exec wrangler login
@@ -58,7 +59,18 @@ pnpm deploy
 pnpm exec wrangler secret put IP_SECRET --env production
 ```
 
-Supply a random 32-byte secret encoded as hex through Wrangler's secure prompt. The only server secret is IP_SECRET. AI and LEDGER are Worker bindings. The first deployment stays manual until configuration is complete. Keep the same D1 database on redeploys so existing reservations survive. See [cost and privacy controls](ARCHITECTURE.md) and [prompt versions](PROMPTS.md).
+Supply a random 32-byte secret encoded as hex through Wrangler's secure prompt. AI and LEDGER are Worker bindings. The first deployment stays manual until configuration is complete. Keep the same D1 database on redeploys so existing reservations survive. See [cost and privacy controls](ARCHITECTURE.md) and [prompt versions](PROMPTS.md).
+
+### Receipt email
+
+The live preview saves requests privately. Sending is disabled until a verified sender is available. Call requests and price-drop opt-ins are recorded for follow-up. There is no automatic booking or monitoring. To enable sending on your own deployment, verify a domain in Resend and supply a sending key and a verified From address using the secure prompts.
+
+```sh
+pnpm exec wrangler secret put RESEND_API_KEY --env production
+pnpm exec wrangler secret put REPORT_FROM --env production
+```
+
+With an authorised inbox, create a new example link, submit the private form once, confirm receipt in that inbox and open its URL in a separate browser. Provider acceptance alone is insufficient to confirm delivery. Existing pending requests are never sent automatically. Keep credentials out of the browser, test suite and repository.
 
 ## Decisions
 
@@ -66,8 +78,8 @@ Supply a random 32-byte secret encoded as hex through Wrangler's secure prompt. 
 2. Keep rates in a versioned local catalogue. Each price can be audited, at the cost of manual refreshes.
 3. Use decimal arithmetic to preserve small charges until formatting, accepting a larger bundle.
 4. Separate batch from cache traffic. This avoids optimistic overlap but can miss some combinations.
-5. Export a static Next.js app to Cloudflare for a credential-free first release. Route only API calls through a Worker so manual calculations remain independent.
+5. Export a static Next.js app to Cloudflare for a credential-free first release. Route API calls and public reports through a Worker so manual calculations remain independent.
 
 ## Scope
 
-Compare 18 text models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together. DeepSeek lists two distinct text options. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). Public reports, social cards, leads and email are outstanding. Codex assisted with implementation, tests, source checks and documentation.
+Compare 18 text models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together. DeepSeek lists two distinct text options. See [sources](PRICING_SOURCES.md), [tiers](MODEL_TIERS.md), [architecture](ARCHITECTURE.md) and [checks](TESTS.md). Public reports include traffic, prices and assumptions. Contact fields are private. Live email verification is outstanding. Codex assisted with implementation, tests, source checks and documentation.
