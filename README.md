@@ -46,6 +46,8 @@ pnpm e2e
 
 For sharing, run `pnpm preview` after building and open http://127.0.0.1:8787. This applies D1 migrations locally and serves the exported site with the Worker. The Next.js server on port 3000 only runs the editor. Both local modes intentionally keep AI off. The automated browser suite intercepts the extraction endpoint. No network inference is needed for tests.
 
+Run `pnpm check:submission` for the local evidence review. It reads tracked paths, checks document structure and local links, and compares the build log with author dates on main in IST. Expect a nonzero exit while evidence is missing. It checks external URL syntax only. Manually check the destinations, consent and the accuracy of each claim before submission.
+
 ### Cloudflare deployment
 
 Use an account with Workers AI and D1 available. Check free usage and plan limits first. Create your own database and replace the production Worker name, D1 name, database ID and PUBLIC_ORIGIN (exact HTTPS origin without a trailing slash) in `wrangler.jsonc` with your own values. Never copy another account's binding or secret.

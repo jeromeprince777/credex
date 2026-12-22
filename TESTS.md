@@ -95,3 +95,8 @@ On 2026-12-22 the [public app](https://token-receipt-jerome.jeromeprince777.work
 
 
 On 2026-12-22, 36 unit and 16 browser tests passed locally. With TEST_URL set to the live deployment, 15 browser tests passed and the local contact test was skipped. A separate live check created the [sample report](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3), submitted a synthetic reserved-domain contact while sending was disabled and verified a single pending D1 row with zero delivery attempts. A clean, script-disabled browser reloaded the $286.40 estimate without that address in its HTML. The [PNG](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3/card.png) returned HTTP 200 and displayed the matching amount. The Resend transport has only been exercised with a test double. Inbox delivery remains unverified.
+
+
+## Submission audit
+
+Run `pnpm check:submission` after staging new documents. The local script in `scripts/submission.mjs` checks the 13 exact root filenames and CI path, relative links, external URL syntax, screenshot links and alt text, README headings and demo link, section lengths, selected open evidence markers, FAQ count and daily log structure. It expects level-two headings for each conversation and retrospective answer as a local convention. It compares main author dates in IST for 22–27 December with the recorded log. A nonzero exit flags manual follow-up and is separate from CI. It cannot verify interview authenticity, consent or playback.
