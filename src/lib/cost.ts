@@ -1,99 +1,192 @@
 import Decimal from "decimal.js";
+import { z } from "zod";
 import {
   models,
   qualities,
   tasks,
   workloadSchema,
+  fits,
   type Line,
   type Model,
 } from "./catalogue";
 
 const Amount = Decimal.clone({ precision: 40 });
 const zero = new Amount(0);
-export const defaults = { switching: true, batch: true, cache: true };
-type Options = typeof defaults;
+export const optionsSchema = z.strictObject({
+  switching: z.boolean(),
+  routing: z.boolean(),
+  batch: z.boolean(),
+  cache: z.boolean(),
+  peak: z.int().min(0).max(100),
+});
+type Options = z.infer<typeof optionsSchema>;
+export const defaults: Options = {
+  switching: true,
+  routing: true,
+  batch: true,
+  cache: true,
+  peak: 20,
+};
+export const levers = ["switching", "routing", "batch", "cache"] as const;
+const share = (count: number, percentage: number) =>
+  Math.floor((count * percentage) / 100);
 
-// Each synchronous pair models one cold write followed by one warm read.
-// Never allocate the odd request a hit. A cold write replaces ordinary input.
-function price(line: Line, model: Model, options: Options) {
-  const perRequest = new Amount(model.input)
+// Resolve request-level bands before applying the peak/off-peak mix.
+export function ratesFor(model: Model, input: number, peak: number) {
+  const rates = model.long && input > model.long.above ? model.long : model;
+  const factor = new Amount(model.peakFactor ?? 1)
+    .minus(1)
+    .mul(peak)
+    .div(100)
+    .plus(1);
+  return {
+    input: factor.mul(rates.input),
+    output: factor.mul(rates.output),
+    cache: rates.cache && {
+      ...rates.cache,
+      read: factor.mul(rates.cache.read),
+      write: factor.mul(rates.cache.write),
+    },
+  };
+}
+
+function price(line: Line, model: Model, requests: number, options: Options) {
+  const rates = ratesFor(model, line.input, options.peak);
+  const perRequest = rates.input
     .mul(line.input)
-    .plus(new Amount(model.output).mul(line.output))
+    .plus(rates.output.mul(line.output))
     .div(1e6);
-  const standard = perRequest.mul(line.requests);
+  const standard = perRequest.mul(requests);
   const batched =
     options.batch && model.batchFactor !== undefined
-      ? Math.floor((line.requests * line.batch) / 100)
+      ? share(requests, line.batch)
       : 0;
   const batch = perRequest
     .mul(batched)
     .mul(new Amount(1).minus(model.batchFactor ?? 1));
-  const synchronous = line.requests - batched;
-  const prefix = Math.floor((line.input * line.prefix) / 100);
-  const rates = model.cache;
-  const eligible = options.cache && rates && prefix >= rates.minimum;
-  const hits = eligible ? Math.floor(synchronous / 2) : 0;
-  const writes = eligible ? synchronous - hits : 0;
-  const cache =
-    rates && eligible
-      ? new Amount(model.input)
-          .mul(synchronous)
-          .minus(new Amount(rates.read).mul(hits))
-          .minus(new Amount(rates.write).mul(writes))
+  const sync = requests - batched;
+  const c = rates.cache;
+  const block = c?.block ?? 1;
+  const prefix = Math.floor(share(line.input, line.prefix) / block) * block;
+  // At most one warm read per pair, after any provider-specific cold start.
+  const possible =
+    options.cache && c && prefix >= c.minimum
+      ? Math.max(0, Math.min(Math.floor(sync / 2), sync - (c.warmup ?? 1)))
+      : 0;
+  const cold = sync - possible;
+  const benefit =
+    c && possible > 0
+      ? rates.input
+          .mul(sync)
+          .minus(c.read.mul(possible))
+          .minus(c.write.mul(cold))
           .mul(prefix)
           .div(1e6)
       : zero;
-  const useCache = cache.gt(0);
-  const total = standard.minus(batch).minus(useCache ? cache : 0);
+  const cache = benefit.gt(0) ? benefit : zero;
   return {
     model,
+    rates,
+    requests,
     standard,
-    total,
     batched,
     batch,
     prefix,
-    hits: useCache ? hits : 0,
-    writes: useCache ? writes : 0,
-    cache: useCache ? cache : zero,
+    hits: cache.gt(0) ? possible : 0,
+    writes: cache.gt(0) ? cold : 0,
+    cache,
+    total: standard.minus(batch).minus(cache),
   };
 }
+export type Traffic = ReturnType<typeof price>;
+function plan(
+  kind: "stay" | "switch" | "route",
+  primary: Traffic,
+  retained?: Traffic,
+) {
+  const legs = retained ? [primary, retained] : [primary];
+  const add = (key: "standard" | "batch" | "cache" | "total") =>
+    primary[key].plus(retained?.[key] ?? 0);
+  return {
+    kind,
+    model: primary.model,
+    legs,
+    standard: add("standard"),
+    batch: add("batch"),
+    cache: add("cache"),
+    total: add("total"),
+  };
+}
+type Plan = ReturnType<typeof plan>;
+function order(a: Plan, b: Plan) {
+  const preference = { stay: 0, switch: 1, route: 2 };
+  return (
+    a.total.cmp(b.total) ||
+    preference[a.kind] - preference[b.kind] ||
+    a.model.id.localeCompare(b.model.id, "en")
+  );
+}
 
-// The current setup remains a baseline even if it misses the requested quality.
 export function compare(line: Line, catalogue: Model[], options = defaults) {
-  const current = catalogue.find((m) => m.id === line.model);
-  if (!current) throw new Error("Unknown model");
-  const baseline = price(line, current, options);
-  const task = tasks.indexOf(line.task);
-  const required = qualities.indexOf(line.quality);
-  const candidates = catalogue
-    .filter(
-      (m) =>
-        m.tiers[task] >= required && (options.switching || m.id === current.id),
+  const current = catalogue.find(
+    (m) => m.id === line.model && m.provider === line.provider,
+  );
+  if (!current || !fits(current, line.input, line.output))
+    throw new Error("Invalid baseline");
+  const baseline = price(line, current, line.requests, {
+    ...options,
+    batch: false,
+    cache: false,
+  });
+  const task = tasks.indexOf(line.task),
+    required = qualities.indexOf(line.quality);
+  const eligible = catalogue.filter(
+    (m) => m.tiers[task] >= required && fits(m, line.input, line.output),
+  );
+  const candidates = eligible
+    .map((m) =>
+      plan(
+        m === current ? "stay" : "switch",
+        price(line, m, line.requests, options),
+      ),
     )
-    .map((m) => price(line, m, options))
-    .sort(
-      (a, b) =>
-        a.total.cmp(b.total) ||
-        Number(b.model === current) - Number(a.model === current) ||
-        a.model.id.localeCompare(b.model.id),
-    );
-  const best = candidates[0];
-  const plan = best && best.total.lte(baseline.standard) ? best : null;
-  const selected =
-    plan ?? price(line, current, { ...options, batch: false, cache: false });
-  const switching = baseline.standard.minus(selected.standard);
-  const savings = baseline.standard.minus(selected.total);
+    .sort(order);
+
+  // Each alternative owns all requests. Reprice both legs independently so
+  // neither cache warmup nor a provider's batch discount crosses a route.
+  const easy = share(line.requests, line.easy);
+  const routes: Plan[] = [];
+  if (easy > 0 && required < 2 && eligible.includes(current)) {
+    const retained = price(line, current, line.requests - easy, options);
+    for (const m of eligible) {
+      if (m === current) continue;
+      const trial = price(line, m, easy, options);
+      if (trial.standard.lt(baseline.standard.minus(retained.standard)))
+        routes.push(plan("route", trial, retained));
+    }
+  }
+  routes.sort(order);
+  const choices = candidates.filter(
+    (p) => p.kind === "stay" || options.switching,
+  );
+  if (options.routing && routes.length) choices.push(routes[0]);
+  const best = choices.sort(order)[0];
+  const feasible = !!best && best.total.lte(baseline.standard);
+  const selected = feasible ? best : plan("stay", baseline);
+  const change = baseline.standard.minus(selected.standard);
   return {
     current,
     before: baseline.standard,
+    baseline,
     selected,
+    feasible,
     candidates,
-    feasible: !!plan,
-    switching,
+    route: routes[0],
+    switching: selected.kind === "switch" ? change : zero,
+    routing: selected.kind === "route" ? change : zero,
     batch: selected.batch,
     cache: selected.cache,
-    routing: zero,
-    savings,
+    savings: baseline.standard.minus(selected.total),
   };
 }
 
@@ -101,19 +194,25 @@ export function summarise(lines: ReturnType<typeof compare>[]) {
   const before = lines.reduce((s, l) => s.plus(l.before), zero);
   const after = lines.reduce((s, l) => s.plus(l.selected.total), zero);
   const savings = before.minus(after);
+  const contributions = levers.map((key) => ({
+    key,
+    value: lines.reduce((s, l) => s.plus(l[key]), zero),
+  }));
   const meterline = after.mul("0.2");
   return {
     lines,
     before,
     after,
     savings,
+    contributions,
     annual: savings.mul(12),
     meterline,
     withMeterline: after.minus(meterline),
   };
 }
 
-export function calculate(input: unknown, options = defaults) {
+export function calculate(input: unknown, settings: unknown = defaults) {
+  const options = optionsSchema.parse(settings);
   return summarise(
     workloadSchema.parse(input).map((line) => compare(line, models, options)),
   );
