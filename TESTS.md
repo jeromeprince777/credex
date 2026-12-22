@@ -34,4 +34,36 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 
-LLM output validation and integration tests remain outstanding. The manual tests make no inference or email calls.
+## Intake checks
+
+Run `pnpm test` for the following 11 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
+
+| Test | Coverage |
+|---|---|
+| keeps volumes distinct and requires an ambiguous period | Two jobs, inferred provider, invented precision removed |
+| rejects malformed, excessive and mismatched model output | Invalid JSON, excess lines, extra keys, unknown ID, bad pair and bounds |
+| does not accept an invented monthly conversion | Unsupported multiplication of 200k |
+| bounds the complete request including schema and instructions | Serialized provider request size |
+| admits exactly one concurrent request for the last hold | 20 racing reservations on one SQLite connection with one hold available |
+| carries uncertainty across midnight and settles only confirmed usage once | UTC overlap, missing usage, duplicate settlement |
+| denies stale pricing, missing bindings and ledger failures | No provider call without a valid reservation |
+| blocks oversized, cross-origin and invalid requests before inference | Stream, character and origin guards |
+| shares five attempts per IP without storing raw fields | Rolling IP allowance, pseudonymisation and description privacy |
+| times out without retrying or releasing the hold | One call, 504 and unchanged reservation |
+| keeps thousands separators and an explicit zero wait share | Per-line period evidence and zero percentages |
+
+Run `pnpm build` and `pnpm e2e` for the following seven scenarios in `tests/intake.spec.ts` alongside the manual suite. They intercept only the intake request, including when TEST_URL points to production.
+
+| Test | Coverage |
+|---|---|
+| corrects two extracted lines before pricing | 375px, inferred fields, correction, required confirmation, receipt, local privacy |
+| recovers manual edits after disabled | Missing binding |
+| recovers manual edits after limit | Throttling or daily allowance |
+| recovers manual edits after timeout | Worker deadline |
+| recovers manual edits after provider | Upstream service failure |
+| recovers manual edits after invalid-json | Unparseable body |
+| recovers manual edits after schema | Valid JSON with invalid shape |
+
+## Live evidence
+
+On 2026-12-22 the [public app](https://token-receipt-jerome.jeromeprince777.workers.dev) returned both jobs for the example via the real Worker. A separate browser check corrected chat to RAG / Q&A, set both models to GPT-6.1 Terra, supplied 2,400/300 and 600/40 tokens respectively and confirmed the second monthly total. Before applying, no receipt was rendered. Afterwards the baseline was $316.00 and storage did not include the description. The first page load during deployment did not show the new button. A fresh load reached the new build. D1 showed five settled calls including the four [prompt comparisons](PROMPTS.md), totalling 192 neurons with margins. No production budget exhaustion or load test was performed.
