@@ -7,12 +7,72 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { checked, sources, tasks, type Line } from "../lib/catalogue";
-import { calculate, defaults } from "../lib/cost";
+import { calculate, defaults, levers, type Traffic } from "../lib/cost";
 
 function usd(value: Decimal) {
   if (value.gt(0) && value.lt(0.01)) return "<$0.01";
   return "$" + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
+function Rates({ leg, line }: { leg: Traffic; line: Line }) {
+  const { model, rates, batched, requests, hits, writes, prefix } = leg;
+  const c = rates.cache;
+  return (
+    <div className="leg">
+      <strong>
+        {model.provider} · {model.name}
+      </strong>
+      <p>
+        {requests.toLocaleString("en-US")} × ({line.input} × $
+        {rates.input.toString()} + {line.output} × ${rates.output.toString()}) /
+        1M = {usd(leg.standard)}.
+      </p>
+      {batched > 0 ? (
+        <p>
+          {batched.toLocaleString("en-US")} requests ×{" "}
+          {Math.round((1 - model.batchFactor!) * 100)}% off both rates saves{" "}
+          {usd(leg.batch)}. Allow 24 hours.
+        </p>
+      ) : (
+        <p>
+          {model.batchFactor
+            ? "No whole requests selected for batch."
+            : "No verified batch saving for this model."}
+        </p>
+      )}
+      {hits > 0 && c ? (
+        <p>
+          {prefix} identical starting tokens × ({writes} cold at $
+          {c.write.toString()} + {hits} reads at ${c.read.toString()}) / 1M
+          replaces ordinary prefix charges. Saves {usd(leg.cache)}. Assumes{" "}
+          {c.retention}.
+        </p>
+      ) : (
+        <p>
+          {c
+            ? "Cache needs " +
+              c.minimum.toLocaleString("en-US") +
+              " identical tokens and enough synchronous reuse. No saving applied."
+            : "Cache conditions unverified for this model. No saving applied."}
+        </p>
+      )}
+      <strong>Subtotal {usd(leg.total)}</strong>
+    </div>
+  );
+}
+function References({ provider }: { provider: Line["provider"] }) {
+  return (
+    <div className="references">
+      {provider} ·{" "}
+      {Object.entries(sources[provider]).map(([key, url]) => (
+        <a key={key} href={url} target="_blank" rel="noreferrer">
+          {key}
+          <ArrowUpRight size={13} />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 type Props = {
   bill: ReturnType<typeof calculate>;
   lines: Line[];
@@ -75,45 +135,57 @@ export default function Receipt({
       </div>
       <div className="changes">
         <h3>Where you save</h3>
-        {bill.lines.map((row, i) => (
-          <div key={i}>
-            {!row.feasible && (
-              <p>
-                {titles[i]} at this quality costs more or requires enabling
-                switching. Showing baseline.{" "}
-                {row.candidates[0] && (
-                  <>
-                    The lowest qualifying cost is {usd(row.candidates[0].total)}
-                    .
-                  </>
-                )}
-              </p>
-            )}
-            {!row.switching.isZero() && (
-              <div className="row">
-                <span>
-                  {titles[i]} → {row.selected.model.name}
-                </span>
-                <b>{usd(row.switching)}</b>
-              </div>
-            )}
-            {row.batch.gt(0) && (
-              <div className="row">
-                <span>Batch {titles[i].toLowerCase()}</span>
-                <b>{usd(row.batch)}</b>
-              </div>
-            )}
-            {row.cache.gt(0) && (
-              <div className="row">
-                <span>Cache {titles[i].toLowerCase()} prefix</span>
-                <b>{usd(row.cache)}</b>
-              </div>
+        {bill.lines.map((r, i) => (
+          <div className="choice" key={i}>
+            <div className="row">
+              <strong>{titles[i]}</strong>
+              <b>{usd(r.savings)}</b>
+            </div>
+            {!r.feasible ? (
+              <small>
+                Baseline shown.{" "}
+                {r.candidates[0]
+                  ? "Best qualifying model costs " +
+                    usd(r.candidates[0].total) +
+                    " with switching enabled."
+                  : "No eligible model fits."}
+              </small>
+            ) : (
+              <small>
+                {r.selected.kind === "route"
+                  ? "Route " +
+                    r.selected.legs[0].requests.toLocaleString("en-US") +
+                    " to "
+                  : r.selected.kind === "switch"
+                    ? "Switch to "
+                    : "Keep "}
+                {r.selected.model.name}
+                {r.batch.gt(0) ? " + batch" : ""}
+                {r.cache.gt(0) ? " + cache" : ""} · {usd(r.selected.total)}/mo
+              </small>
             )}
           </div>
         ))}
         {bill.savings.isZero() && (
           <p>No cheaper plan found under these assumptions.</p>
         )}
+        <div className="bars" aria-label="Savings by change">
+          {bill.contributions.map(({ key, value }) => (
+            <div key={key}>
+              <span>{key}</span>
+              <div className="track" aria-hidden="true">
+                <div
+                  style={{
+                    width: bill.savings.gt(0)
+                      ? value.div(bill.savings).mul(100).toNumber() + "%"
+                      : "0%",
+                  }}
+                />
+              </div>
+              <b>{usd(value)}</b>
+            </div>
+          ))}
+        </div>
       </div>
       <details>
         <summary>
@@ -123,11 +195,12 @@ export default function Receipt({
         </summary>
         <div className="math">
           <p>
-            Standard text rates in USD per million tokens. Count reasoning in
-            output. Assume equal usage across models and no existing discounts.
+            USD per million text tokens. Assume equal usage across models,
+            including reasoning in output, and no existing discounts. Actual
+            token counts and quality can vary.
           </p>
           <div className="toggles">
-            {(["switching", "batch", "cache"] as const).map((k) => (
+            {levers.map((k) => (
               <label key={k}>
                 <input
                   type="checkbox"
@@ -140,71 +213,106 @@ export default function Receipt({
               </label>
             ))}
           </div>
-          {bill.lines.map(
-            (
-              { current, before, selected: s, savings, candidates, feasible },
-              i,
-            ) => {
-              const l = lines[i],
-                m = s.model;
-              return (
-                <section key={i}>
-                  <strong>
-                    {titles[i]} · {usd(savings)} saved
-                  </strong>
+          <p>
+            Compare a full switch with a partial route. Price the winning
+            traffic first, batch whole requests next, then allow up to one cache
+            read per pair of synchronous requests.
+          </p>
+          <label>
+            <span className="row">
+              DeepSeek peak traffic <b>{options.peak}%</b>
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={options.peak}
+              onChange={(e) =>
+                setOptions({ ...options, peak: Number(e.target.value) })
+              }
+            />
+          </label>
+          <small>
+            Peak rates are double. Weekdays 01–04 and 06–10 UTC, excluding
+            Chinese public holidays. Default assumes roughly uniform traffic.
+          </small>
+          {bill.lines.map((r, i) => {
+            const l = lines[i],
+              base = r.baseline;
+            const providers = new Set([
+              r.current.provider,
+              ...r.selected.legs.map((g) => g.model.provider),
+              ...r.candidates.slice(0, 3).map((p) => p.model.provider),
+              ...(r.route ? [r.route.model.provider] : []),
+            ]);
+            return (
+              <section key={i}>
+                <h3>
+                  {titles[i]} · {usd(r.savings)} saved
+                </h3>
+                <p>
+                  {r.current.name} at standard rates costs{" "}
+                  {l.requests.toLocaleString("en-US")} × ({l.input} × $
+                  {base.rates.input.toString()} + {l.output} × $
+                  {base.rates.output.toString()}) / 1M = {usd(r.before)}.
+                </p>
+                <p>
+                  {r.feasible
+                    ? "Lowest cost under enabled changes. "
+                    : "Quality or budget conflict. Keeping baseline. "}
+                  {r.selected.model.tradeoff}
+                </p>
+                {r.selected.legs.map((leg) => (
+                  <Rates leg={leg} line={l} key={leg.model.id} />
+                ))}
+                <p>
+                  <strong>After changes · {usd(r.selected.total)}/mo</strong>
+                </p>
+                {r.route ? (
                   <p>
-                    {current.name} costs {l.requests} × ({l.input} × $
-                    {current.input} + {l.output} × ${current.output}) / 1M ={" "}
-                    {usd(before)}.
+                    Routing trial at {l.easy}% to {r.route.model.name}, rest on{" "}
+                    {r.current.name} · {usd(r.route.total)}/mo.{" "}
+                    {r.selected.kind === "route"
+                      ? "Selected."
+                      : "Excluded from the total."}
                   </p>
-                  {feasible && (
-                    <p>
-                      {m.name} has the lowest eligible estimate. Same volume ×
-                      (${m.input} input and ${m.output} output per 1M) costs{" "}
-                      {usd(s.standard)} before discounts.
-                    </p>
-                  )}
+                ) : (
                   <p>
-                    {s.batched} requests × 50% off the selected rate saves{" "}
-                    {usd(s.batch)}. Only traffic that can wait 24h qualifies.
+                    No eligible split. Routing requires non-frontier quality,
+                    easy requests, a qualifying original and a cheaper
+                    qualifying model.
                   </p>
-                  {s.hits > 0 && m.cache ? (
-                    <p>
-                      {s.prefix} identical starting tokens × ({s.writes} writes
-                      at ${m.cache.write} + {s.hits} reads at ${m.cache.read}) /
-                      1M replaces ordinary prefix costs. Assume a warm read for
-                      every pair within {m.cache.minutes} minutes on synchronous
-                      traffic only. Actual reuse may vary.
-                    </p>
-                  ) : (
-                    <p>
-                      No cache saving. Caching needs 1,024 identical initial
-                      tokens, enabled caching and enough synchronous reuse to
-                      cover writes.
-                    </p>
-                  )}
-                  <p>Result {usd(s.total)} / month. Routing is excluded.</p>
-                  {candidates.map((c) => (
-                    <div className="row" key={c.model.id}>
-                      {c.model.name} ·{" "}
+                )}
+                <h3>Best full-volume options</h3>
+                {r.candidates.slice(0, 3).map((c) => (
+                  <div className="candidate" key={c.model.id}>
+                    <div className="row">
+                      {c.model.name}
+                      <b>{usd(c.total)}</b>
+                    </div>
+                    <small>
                       {
                         ["Basic", "Standard", "Frontier"][
                           c.model.tiers[tasks.indexOf(l.task)]
                         ]
-                      }
-                      <b>{usd(c.total)}</b>
-                    </div>
-                  ))}
-                  {candidates.length < 3 && (
-                    <p>
-                      Other models are excluded by quality, task or the
-                      switching setting.
-                    </p>
-                  )}
-                </section>
-              );
-            },
-          )}
+                      }{" "}
+                      · {c.model.tradeoff}
+                    </small>
+                  </div>
+                ))}
+                {r.candidates.length < 3 && (
+                  <p>
+                    Fewer than three models meet task, quality and context
+                    limits.
+                  </p>
+                )}
+                <p>Sources checked {checked}</p>
+                {[...providers].map((provider) => (
+                  <References provider={provider} key={provider} />
+                ))}
+              </section>
+            );
+          })}
           <p>
             <strong>Meterline scenario</strong> · A hypothetical 20% off all
             remaining charges saves another {usd(bill.meterline)}, leaving{" "}
@@ -214,13 +322,6 @@ export default function Receipt({
             <FlaskConical size={15} /> Test changes on 50 labelled cases and
             check errors and latency before rollout.
           </p>
-          <p>OpenAI sources checked {checked}</p>
-          {Object.entries(sources).map(([key, url]) => (
-            <a key={key} href={url} target="_blank" rel="noreferrer">
-              {key}
-              <ArrowUpRight size={13} />
-            </a>
-          ))}
         </div>
       </details>
       <div className="paperEnd">

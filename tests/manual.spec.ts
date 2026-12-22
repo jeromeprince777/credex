@@ -5,15 +5,17 @@ for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const receipt = page.getByRole("complementary");
-    await expect(receipt).toContainText("$168.80");
-    await expect(receipt).toContainText("$2,025.60");
+    await expect(receipt).toContainText("$286.40");
+    await expect(receipt).toContainText("$3,436.80");
     await page.locator("summary").press("Enter");
-    await expect(receipt).toContainText("20000 writes");
-    await page.getByRole("checkbox", { name: "cache" }).uncheck();
-    await expect(receipt).toContainText("$152.00");
-    await page.getByRole("checkbox", { name: "batch" }).uncheck();
-    await expect(receipt).toContainText("$144.00");
     await page.getByRole("checkbox", { name: "switching" }).uncheck();
+    await expect(receipt).toContainText("Route 10,000");
+    await page.getByRole("checkbox", { name: "routing" }).uncheck();
+    await expect(receipt).toContainText("20000 cold");
+    await expect(receipt).toContainText("$96.80");
+    await page.getByRole("checkbox", { name: "cache" }).uncheck();
+    await expect(receipt).toContainText("$80.00");
+    await page.getByRole("checkbox", { name: "batch" }).uncheck();
     await expect(receipt).toContainText("No cheaper plan");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -36,4 +38,69 @@ test("corrects invalid volume and restores the example", async ({ page }) => {
   await expect(page.getByRole("complementary")).toContainText("$472.00");
   await page.getByRole("button", { name: "Remove Chat", exact: true }).click();
   await expect(page.getByRole("complementary")).toContainText("$316.00");
+});
+
+test("persists valid structured edits and clears them", async ({ page }) => {
+  await page.goto("/");
+  const provider = page.getByRole("combobox", { name: "Provider" });
+  const model = page.getByRole("combobox", { name: "Model" });
+  await provider.selectOption("DeepSeek");
+  await model.selectOption("deepseek-flash");
+  await page.getByRole("slider", { name: /Easy requests/ }).press("ArrowRight");
+  await page.getByRole("button", { name: "Add workload" }).click();
+  await page.locator("summary").click();
+  await page.getByRole("checkbox", { name: "switching" }).uncheck();
+  await page.reload();
+  await expect(provider).toHaveValue("DeepSeek");
+  await expect(model).toHaveValue("deepseek-flash");
+  await expect(page.getByRole("slider", { name: /Easy requests/ })).toHaveValue(
+    "26",
+  );
+  await expect(page.getByRole("button", { name: /^Chat / })).toBeVisible();
+  await page.locator("summary").click();
+  await expect(
+    page.getByRole("checkbox", { name: "switching" }),
+  ).not.toBeChecked();
+  await page.getByRole("button", { name: "Clear saved data" }).click();
+  await page.reload();
+  await expect(model).toHaveValue("gpt-6.1-terra");
+  expect(
+    await page.evaluate(() => localStorage.getItem("token-receipt.workload")),
+  ).toBeNull();
+});
+test("drops unknown versions and stays usable without storage", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("token-receipt.workload", '{"version":99}'),
+  );
+  await page.goto("/");
+  await expect(page.getByText("Saved version unavailable")).toBeVisible();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw Error("denied");
+    };
+  });
+  await page.getByRole("spinbutton", { name: /Requests/ }).fill("0");
+  await expect(page.getByText("Storage unavailable")).toBeVisible();
+  await expect(page.getByRole("complementary")).toContainText("$152.00");
+});
+test("flags context overflow and preserves the last valid edit", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("combobox", { name: "Provider" })
+    .selectOption("Together");
+  await page
+    .getByRole("combobox", { name: "Model" })
+    .selectOption("meta-models/Muse-Glimmer-30B");
+  const input = page.getByRole("spinbutton", { name: /Input tokens/ });
+  await input.fill("131072");
+  await expect(page.getByText(/Use at most 131,072/)).toBeVisible();
+  await page.reload();
+  await expect(input).toHaveValue("2400");
+  await expect(page.getByRole("combobox", { name: "Model" })).toHaveValue(
+    "meta-models/Muse-Glimmer-30B",
+  );
 });

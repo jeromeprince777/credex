@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -17,12 +17,15 @@ import {
 import {
   example,
   models,
+  providers,
+  splits,
   tasks,
   qualities,
   workloadSchema,
   type Line,
 } from "../lib/catalogue";
 import { calculate, defaults } from "../lib/cost";
+import { initial, restore, save, type Draft } from "./draft";
 import Receipt from "./receipt";
 
 const numeric = [
@@ -37,14 +40,32 @@ const blank: Line = {
   input: 1000,
   output: 200,
 };
-const titles = ["Support chat", "Ticket tagging"];
-const initial = example.map((line, i) => ({ line, title: titles[i] }));
-type Draft = (typeof initial)[number];
-
+const subscribe = () => () => {};
 export default function Home() {
-  const [items, setItems] = useState(initial);
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  return <Editor key={String(hydrated)} hydrated={hydrated} />;
+}
+function Editor({ hydrated }: { hydrated: boolean }) {
+  const [state, setState] = useState(() =>
+    hydrated
+      ? restore()
+      : {
+          data: { items: initial, options: defaults, version: 1 as const },
+          status: "",
+        },
+  );
+  const { items, options } = state.data;
   const [active, setActive] = useState(0);
-  const [options, setOptions] = useState(defaults);
+  function apply(items: Draft["items"], options: typeof defaults) {
+    const data = { version: 1 as const, items, options };
+    setState({ data, status: save(data) });
+  }
+  const setItems = (next: Draft["items"]) => apply(next, options);
+  const setOptions = (next: typeof defaults) => apply(items, next);
   const lines = items.map((x) => x.line);
   const check = workloadSchema.safeParse(lines);
   const bill = check.success ? calculate(check.data, options) : null;
@@ -58,13 +79,12 @@ export default function Home() {
       ),
     );
   }
-  function add(item: Draft) {
+  function add(item: Draft["items"][number]) {
     setItems([...items, item]);
     setActive(items.length);
   }
   function reset(manual = false) {
-    setOptions(defaults);
-    setItems(manual ? [{ line: blank, title: "Chat" }] : initial);
+    apply(manual ? [{ line: blank, title: "Chat" }] : initial, defaults);
     setActive(0);
   }
   return (
@@ -126,6 +146,11 @@ export default function Home() {
             </div>
             {items.map(({ line, title }, i) => {
               const open = active === i;
+              const model = models.find((m) => m.id === line.model)!;
+              const split = splits[tasks.indexOf(line.task)];
+              const contextError = check.error?.issues.find(
+                (x) => x.path[0] === i && x.code === "custom",
+              );
               const Icon =
                 line.task === tasks[0]
                   ? MessageSquareText
@@ -160,20 +185,43 @@ export default function Home() {
                     <div className="fields">
                       <div className="two">
                         <label>
-                          Provider &amp; model
+                          Provider
+                          <select
+                            value={line.provider}
+                            onChange={(e) => {
+                              const first = models.find(
+                                (m) => m.provider === e.target.value,
+                              )!;
+                              update(i, {
+                                provider: first.provider,
+                                model: first.id,
+                              });
+                            }}
+                          >
+                            {providers.map((p) => (
+                              <option key={p}>{p}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Model
                           <select
                             value={line.model}
                             onChange={(e) =>
                               update(i, { model: e.target.value })
                             }
                           >
-                            {models.map((m) => (
-                              <option key={m.id} value={m.id}>
-                                OpenAI · {m.name}
-                              </option>
-                            ))}
+                            {models
+                              .filter((m) => m.provider === line.provider)
+                              .map((m) => (
+                                <option key={m.id} value={m.id}>
+                                  {m.name}
+                                </option>
+                              ))}
                           </select>
                         </label>
+                      </div>
+                      <div className="two">
                         <label>
                           Task type
                           <select
@@ -181,6 +229,7 @@ export default function Home() {
                             onChange={(e) =>
                               update(i, {
                                 task: e.target.value as Line["task"],
+                                easy: splits[e.target.selectedIndex].percent,
                               })
                             }
                           >
@@ -189,7 +238,30 @@ export default function Home() {
                             ))}
                           </select>
                         </label>
+                        <label>
+                          Required quality
+                          <select
+                            value={line.quality}
+                            onChange={(e) =>
+                              update(i, {
+                                quality: e.target.value as Line["quality"],
+                              })
+                            }
+                          >
+                            {qualities.map((q) => (
+                              <option key={q}>{q}</option>
+                            ))}
+                          </select>
+                        </label>
                       </div>
+                      {contextError && (
+                        <small className="error" role="alert">
+                          Use at most {model.context.toLocaleString("en-US")}{" "}
+                          total tokens and{" "}
+                          {(model.maxOutput ?? 128000).toLocaleString("en-US")}{" "}
+                          output tokens.
+                        </small>
+                      )}
                       <div className="three">
                         {numeric.map(([key, label, min, max]) => {
                           const invalid =
@@ -243,21 +315,25 @@ export default function Home() {
                         ))}
                       </div>
                       <div className="row actions">
-                        <label>
-                          Required quality
-                          <select
-                            value={line.quality}
-                            onChange={(e) =>
-                              update(i, {
-                                quality: e.target.value as Line["quality"],
-                              })
-                            }
-                          >
-                            {qualities.map((q) => (
-                              <option key={q}>{q}</option>
-                            ))}
-                          </select>
-                        </label>
+                        {line.quality === qualities[2] ? (
+                          <span>Frontier only · routing off</span>
+                        ) : (
+                          <label>
+                            <span className="row">
+                              Easy requests <b>{line.easy}%</b>
+                            </span>
+                            <input
+                              type="range"
+                              min="0"
+                              max="99"
+                              aria-valuetext={line.easy + " percent"}
+                              value={line.easy}
+                              onChange={(e) =>
+                                update(i, { easy: Number(e.target.value) })
+                              }
+                            />
+                          </label>
+                        )}
                         <button
                           title="Duplicate workload"
                           aria-label={"Duplicate " + title}
@@ -278,6 +354,11 @@ export default function Home() {
                           <Trash2 size={17} />
                         </button>
                       </div>
+                      {line.quality !== qualities[2] && (
+                        <small className="hint">
+                          Routing trial · {split.percent}% default. {split.why}
+                        </small>
+                      )}
                     </div>
                   )}
                 </div>
@@ -294,8 +375,13 @@ export default function Home() {
             <div className="row underneath">
               <span>
                 <ShieldCheck size={16} />
-                Stays in this tab
+                {state.status || "Edits save on this device"}
               </span>
+              {(!sample || state.status) && (
+                <button className="quiet" onClick={() => reset()}>
+                  Clear saved data
+                </button>
+              )}
               <button className="quiet" onClick={() => reset(true)}>
                 Enter details manually
               </button>
