@@ -7,9 +7,13 @@ for (const width of [375, 1440]) {
     const receipt = page.getByRole("complementary");
     await expect(receipt).toContainText("$286.40");
     await expect(receipt).toContainText("$3,436.80");
+    await expect(receipt).toContainText(
+      "Lower token rates save $144.00 and batching delayed work saves $8.00.",
+    );
     await page.locator("summary").press("Enter");
     await page.getByRole("checkbox", { name: "switching" }).uncheck();
     await expect(receipt).toContainText("Route 10,000");
+    await expect(receipt).toContainText("Routing routine requests saves");
     await page.getByRole("checkbox", { name: "routing" }).uncheck();
     await expect(receipt).toContainText("20000 cold");
     await expect(receipt).toContainText("$96.80");

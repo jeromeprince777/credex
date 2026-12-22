@@ -77,10 +77,16 @@ it("recomputes prices and excludes contacts from storage, HTML and image input",
   expect(await lead.json()).toEqual({ status: "pending" });
   const render = vi.fn(async () => new Uint8Array(1));
   const html = await (await serve(new Request(url), env, render)).text();
+  expect(html).toContain("save another $4.32.");
+  expect(html).toContain("save another $1.60.");
   const saved = JSON.stringify(sql.prepare("SELECT * FROM reports").get());
   for (const text of [html, saved]) {
     expect(text).toContain("$316.00");
     expect(text).toContain("$286.40");
+    expect(text).toContain("Lower token rates save $134.40.");
+    expect(text).toContain(
+      "Lower token rates save $144.00 and batching delayed work saves $8.00.",
+    );
     expect(text).not.toMatch(/tester@|PrivateCo|PrivateRole|10,000\+/i);
   }
   await serve(new Request(url + "/card.png"), env, render);

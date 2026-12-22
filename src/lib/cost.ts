@@ -12,6 +12,7 @@ import {
 
 const Amount = Decimal.clone({ precision: 40 });
 const zero = new Amount(0);
+const commitment = (remaining: Decimal) => remaining.mul("0.2");
 export const optionsSchema = z.strictObject({
   switching: z.boolean(),
   routing: z.boolean(),
@@ -187,6 +188,7 @@ export function compare(line: Line, catalogue: Model[], options = defaults) {
     batch: selected.batch,
     cache: selected.cache,
     savings: baseline.standard.minus(selected.total),
+    meterline: commitment(selected.total),
   };
 }
 
@@ -198,7 +200,7 @@ export function summarise(lines: ReturnType<typeof compare>[]) {
     key,
     value: lines.reduce((s, l) => s.plus(l[key]), zero),
   }));
-  const meterline = after.mul("0.2");
+  const meterline = commitment(after);
   return {
     lines,
     before,

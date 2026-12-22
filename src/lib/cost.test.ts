@@ -42,6 +42,7 @@ describe("monthly receipt", () => {
   it("reconciles the hand calculation", () => {
     const result = compare(line, [a, b]);
     const sum = summarise([result]);
+    expect(result.meterline.eq(sum.meterline)).toBe(true);
     expect(
       [
         result.before,

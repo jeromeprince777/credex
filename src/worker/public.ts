@@ -53,7 +53,7 @@ export function publicHtml(report: Snapshot, url: string) {
  <div class="row"><h2>${i + 1}. ${escape(l.task)}</h2><b class="green">${escape(r.savings)} saved</b></div>
  <p>${escape(r.model)} · ${count(l.requests)} requests per month · ${escape(l.quality)}</p>
  <div class="row"><span>${r.strategy === "route" ? "Route " + count(r.legs[0].requests) + " to " : r.strategy === "switch" ? "Switch to " : "Keep "}${escape(r.legs[0].model)}</span><b>${escape(r.before)} → ${escape(r.after)}</b></div>
- <p>${r.feasible ? "Lowest eligible cost under the selected settings." : "No qualifying plan within budget. Baseline retained."} ${escape(r.tradeoff)}</p>
+ <p>${escape(r.reason ?? (r.feasible ? "Lowest eligible cost under the selected settings." : "No qualifying plan within budget. Baseline retained."))} ${escape(r.tradeoff)}</p>
  <details><summary>Show the math</summary>
  <p>${l.prefix}% repeated prefix · ${l.batch}% can wait · ${l.easy}% easy traffic</p>
  <p>Baseline · ${count(l.requests)} × (${count(l.input)} × $${r.inputRate} + ${count(l.output)} × $${r.outputRate}) / 1M = ${escape(r.before)}. <a href="${escape(r.pricing)}">Source</a></p>
@@ -65,6 +65,8 @@ export function publicHtml(report: Snapshot, url: string) {
  Batch ${count(g.batched)} requests to save ${escape(g.batch)}. ${g.hits ? count(g.prefix) + " prefix tokens × (" + count(g.writes) + " cold at $" + g.write + " + " + count(g.hits) + " reads at $" + g.read + ") / 1M saves " + escape(g.cache) + "." : "No cache saving."} Subtotal ${escape(g.total)}. <a href="${escape(g.pricing)}">Rates</a></p>`,
    )
    .join("")}
+ ${r.strategy === "route" && r.routingNote ? "<p>" + escape(r.routingNote) + "</p>" : ""}
+ ${r.meterline ? "<p>A hypothetical 20% Meterline discount on this line would save another " + escape(r.meterline) + ".</p>" : ""}
  <p><b>Full-volume comparisons</b></p>
  ${r.alternatives.map((a) => `<p>${escape(a.model)} · ${a.tier} · ${escape(a.price)}. ${escape(a.tradeoff)}</p>`).join("")}
  ${r.alternatives.length < 3 ? "<p>Fewer than three models fit the selected task, context and quality.</p>" : ""}
