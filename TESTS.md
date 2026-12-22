@@ -64,6 +64,31 @@ Run `pnpm build` and `pnpm e2e` for the following seven scenarios in `tests/inta
 | recovers manual edits after invalid-json | Unparseable body |
 | recovers manual edits after schema | Valid JSON with invalid shape |
 
+## Report and contact checks
+
+Run `pnpm test` for seven additional cases in `src/worker/reports.test.ts`. These use the second SQLite migration, a test renderer and a substituted email transport.
+
+| Test | Coverage |
+|---|---|
+| uses raw technical savings at both offer boundaries | $0, $49.999, $50, $1,000 and $1,000.001 |
+| requires publication and rejects unexpected or impossible fields | Consent, extra text, injected savings and unknown models |
+| recomputes prices and excludes contacts from storage, HTML and image input | $316 example, separate private row, no public read API for leads |
+| validates lead size, consent, identity, intent and report existence | Invalid email, excessive length, control characters, invalid choices, missing report, body caps |
+| limits report and lead traffic independently across concurrent requests | Separate fixed windows per client |
+| deduplicates simultaneous emails and delivers only the public link to the provider | Single send, correct URL, minimum provider payload and final state |
+| reuses the provider key on retry and stops before expiry | Rate-limited transport and 23-hour cutoff |
+
+Run `pnpm build` and `pnpm e2e` for three cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
+
+| Test | Coverage |
+|---|---|
+| reopens a frozen receipt without JavaScript and fetches its social card | Clipboard, new context, reload, mobile width, canonical, social tags, 1200 × 630 PNG and missing report |
+| saves a private request locally and keeps contact fields off the report | Optional fields, call request, unavailable email, localStorage and public HTML |
+| keeps estimates readable when sharing fails | Efficient stack, alert offer, HTTP 429 |
+
 ## Live evidence
 
 On 2026-12-22 the [public app](https://token-receipt-jerome.jeromeprince777.workers.dev) returned both jobs for the example via the real Worker. A separate browser check corrected chat to RAG / Q&A, set both models to GPT-6.1 Terra, supplied 2,400/300 and 600/40 tokens respectively and confirmed the second monthly total. Before applying, no receipt was rendered. Afterwards the baseline was $316.00 and storage did not include the description. The first page load during deployment did not show the new button. A fresh load reached the new build. D1 showed five settled calls including the four [prompt comparisons](PROMPTS.md), totalling 192 neurons with margins. No production budget exhaustion or load test was performed.
+
+
+On 2026-12-22, 36 unit and 16 browser tests passed locally. With TEST_URL set to the live deployment, 15 browser tests passed and the local contact test was skipped. A separate live check created the [sample report](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3), submitted a synthetic reserved-domain contact while sending was disabled and verified a single pending D1 row with zero delivery attempts. A clean, script-disabled browser reloaded the $286.40 estimate without that address in its HTML. The [PNG](https://token-receipt-jerome.jeromeprince777.workers.dev/r/ec8bc8ad-7392-41fe-a4a9-0b9769a0ddd3/card.png) returned HTTP 200 and displayed the matching amount. The Resend transport has only been exercised with a test double. Inbox delivery remains unverified.

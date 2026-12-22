@@ -13,14 +13,16 @@ flowchart LR
   F --> T[Validate output and check evidence]
   T --> U[User review]
   U --> Z
-  Z -.-> S[Server recomputation]
-  S -.-> P[Public snapshot]
-  P -.-> L[Private lead and email]
+  R -->|Create link| S[Worker recomputes]
+  S --> P[D1 public snapshot]
+  P --> H[HTML receipt and PNG card]
+  P -->|Report ID and consent| L[D1 private lead]
+  L -->|When configured| E[Resend]
 ```
 
 ## Running today
 
-Next.js App Router and strict TypeScript keep rendering and domain types in one project. Cloudflare serves the export. Plain CSS and locally packaged fonts avoid dashboard templates and third-party font requests. React holds the live draft. After hydration the editor reads a versioned, strictly validated localStorage record with up to 12 lines and the toggles. Unknown versions and malformed records fall back to the sample. Invalid edits never overwrite the last valid draft. Storage failure leaves the editor usable. No arbitrary text is allowed in this record. The app compares 18 models in memory. Manual edits stay on the device. Only an explicitly submitted description goes to the intake Worker and inference provider. The host can still receive ordinary request metadata.
+Next.js App Router and strict TypeScript keep rendering and domain types in one project. Cloudflare serves the export. Plain CSS and locally packaged fonts avoid dashboard templates and third-party font requests. React holds the live draft. After hydration the editor reads a versioned, strictly validated localStorage record with up to 12 lines and the toggles. Unknown versions and malformed records fall back to the sample. Invalid edits never overwrite the last valid draft. Storage failure leaves the editor usable. No arbitrary text is allowed in this record. The app compares 18 models in memory. Manual edits stay on the device until publication. Only an explicitly submitted description goes to the intake Worker and inference provider. The host can still receive ordinary request metadata.
 
 `src/lib/catalogue.ts` owns model IDs, provider rates and conditions, validation and the sample. `src/lib/cost.ts` calculates baseline requests × (input tokens × input price + output tokens × output price) / 1,000,000. It filters models per task and quality, prices each independently and prefers the current model on ties. If no qualifying plan fits the current bill it shows baseline and flags the shortfall.
 
@@ -47,6 +49,18 @@ The budget day starts at midnight UTC (05:30 IST). Initially charge the hold thr
 
 [Extraction](PROMPTS.md) supplies a draft only. Changes remain separate from the saved manual editor until the user resolves required fields and confirms uncertain periods. The manual calculator remains available on any failure.
 
-## Planned report boundaries
+## Reports and private requests
 
-Revalidate on the server before saving an allowlisted snapshot with its catalogue version. Keep leads and email delivery records in private tables and exclude descriptions from snapshots. At 10,000 reports/day cache immutable public pages and images at the edge, queue idempotent emails and load-test the shared reservation transaction at peak traffic. D1 currently stores only intake counters. Public snapshots, lead storage and email delivery remain unimplemented.
+Choosing **Create share link** sends structured lines and settings to `POST /api/reports`. The Worker checks the configured origin, rejects extra fields, validates the provider, model and context, then recomputes prices from the same catalogue as the editor. The 6,144-byte limit applies before parsing. The D1 reports table freezes the catalogue version, rates, checked date, assumptions, choices and displayed results under a random UUIDv4. The snapshot excludes descriptions, custom labels and personal contact fields. The server renders HTML from that snapshot at `/r/{id}` and passes only monthly savings into the WASM PNG renderer. No login or browser state is required. Anyone with a link can redistribute it. The app has no public list, edit, delete or private lead read route.
+
+The unrounded monthly saving before any Meterline discount determines the offer. Above $1,000 the action requests a call. Below $50 including zero it records interest in price drops. At $50 through $1,000 it offers a receipt. No automatic scheduling or price monitoring runs. The Worker checks intent against the stored offer and permits receipt-only requests in any band.
+
+`POST /api/leads` caps input at 2,048 bytes and requires affirmative consent, a valid report ID and an email of at most 254 characters. Optional company and role are limited to 100 characters each. Spend is an enumerated band. D1 stores these values in a separate private table, accessible to account operators. Clearing a browser draft does not remove server records. There is no automatic deletion schedule yet. Treat the demo as public and use sample data. The same Worker holds access to both tables, so the separation depends on its explicit queries and response projections.
+
+Both endpoints fail closed without D1 or a trusted IP. Conditional upserts limit each HMAC client to 20 publication attempts and eight contact attempts per fixed ten-minute window. Recipient digests allow four delivery attempts per UTC day. Expired request counters are swept on subsequent writes. Local development uses a public test key only on loopback.
+
+## Delivery and scale
+
+Without a sender, requests remain pending and no background job runs. With secrets, a unique report and lowercased email pair shares one delivery record. A conditional update claims a 60-second lease. The provider receives a fixed subject and text containing the public link, with an eight-second timeout. An accepted response requires a provider ID and does not establish inbox delivery. Repeating a submission after a transient failure uses the same [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys). Stop after three attempts or 23 hours, inside the provider's 24-hour window. Terminal failures leave the link available.
+
+At 10,000 reports per day, first measure snapshot size, renders and hot counter writes against plan limits. Cache immutable HTML and PNG responses at the edge by ID. Queue delivery with the same unique keys and separate operator access for private contacts. Add a documented expiry policy, monitor aggregate errors and load-test the spend reservation at peak concurrency before increasing traffic.

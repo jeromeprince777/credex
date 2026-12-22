@@ -12,13 +12,16 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
-    "e2e": "playwright test",
-    "preview": "wrangler dev",
+    "e2e": "pnpm db:local && playwright test",
+    "db:local": "wrangler d1 migrations apply LEDGER --local --env=\"\"",
+    "preview": "pnpm db:local && wrangler dev",
     "deploy": "pnpm build && wrangler deploy --env production"
   },
   "dependencies": {
+    "@expo-google-fonts/dm-sans": "^0.4.2",
     "@fontsource-variable/dm-sans": "latest",
     "@fontsource-variable/jetbrains-mono": "latest",
+    "@resvg/resvg-wasm": "^2.6.2",
     "decimal.js": "^10.6.0",
     "lucide-react": "latest",
     "next": "16.5.3",
