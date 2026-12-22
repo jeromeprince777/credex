@@ -1,7 +1,8 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowUpRight,
+  ArrowDown,
   ChevronDown,
   Copy,
   MessageSquareText,
@@ -27,9 +28,14 @@ import {
 } from "../lib/catalogue";
 import { calculate, defaults } from "../lib/cost";
 import { initial, restore, save, type Draft } from "./draft";
-import Intake from "./intake";
+import { usd } from "../lib/sharing";
 import Receipt from "./receipt";
 
+type IntakeView = typeof import("./intake").default;
+const preview = {
+  data: { items: initial, options: defaults, version: 1 as const },
+  status: "",
+};
 const numeric = [
   ["requests", "Requests / month", 0, 1000000000],
   ["input", "Input tokens / req", 1, 272000],
@@ -49,22 +55,36 @@ export default function Home() {
     () => true,
     () => false,
   );
-  return <Editor key={String(hydrated)} hydrated={hydrated} />;
-}
-function Editor({ hydrated }: { hydrated: boolean }) {
-  const [state, setState] = useState(() =>
-    hydrated
-      ? restore()
-      : {
-          data: { items: initial, options: defaults, version: 1 as const },
-          status: "",
-        },
+  // Keep the static sample stable until the browser can apply its saved draft.
+  const [draft, setState] = useState(() =>
+    typeof window === "undefined" ? preview : restore(),
   );
+  const state = hydrated ? draft : preview;
   const { items, options } = state.data;
   const [active, setActive] = useState(0);
-  const [describing, setDescribing] = useState(false);
+  const [Intake, setIntake] = useState<IntakeView | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const describing = Intake !== null;
+  async function openIntake() {
+    setLoadFailed(false);
+    setLoading(true);
+    try {
+      const view = await import("./intake");
+      setIntake(() => view.default);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+  function focusLine(index: number) {
+    requestAnimationFrame(() =>
+      document.getElementById("line-" + index)?.focus(),
+    );
+  }
   function closeIntake() {
-    setDescribing(false);
+    setIntake(null);
     requestAnimationFrame(() => document.getElementById("describe")?.focus());
   }
   function accept(lines: Line[]) {
@@ -73,7 +93,7 @@ function Editor({ hydrated }: { hydrated: boolean }) {
       defaults,
     );
     setActive(0);
-    setDescribing(false);
+    setIntake(null);
     requestAnimationFrame(() => document.getElementById("estimate")?.focus());
   }
   function apply(items: Draft["items"], options: typeof defaults) {
@@ -82,10 +102,13 @@ function Editor({ hydrated }: { hydrated: boolean }) {
   }
   const setItems = (next: Draft["items"]) => apply(next, options);
   const setOptions = (next: typeof defaults) => apply(items, next);
-  const lines = items.map((x) => x.line);
-  const check = workloadSchema.safeParse(lines);
-  const bill =
-    !describing && check.success ? calculate(check.data, options) : null;
+  const lines = useMemo(() => items.map((x) => x.line), [items]);
+  const check = useMemo(() => workloadSchema.safeParse(lines), [lines]);
+  const bill = useMemo(
+    () =>
+      !describing && check.success ? calculate(check.data, options) : null,
+    [describing, check, options],
+  );
   const sample = items === initial;
   function update(i: number, change: Partial<Line>) {
     setItems(
@@ -99,10 +122,12 @@ function Editor({ hydrated }: { hydrated: boolean }) {
   function add(item: Draft["items"][number]) {
     setItems([...items, item]);
     setActive(items.length);
+    focusLine(items.length);
   }
   function reset(manual = false) {
     apply(manual ? [{ line: blank, title: "Chat" }] : initial, defaults);
     setActive(0);
+    focusLine(0);
   }
   return (
     <>
@@ -151,16 +176,36 @@ function Editor({ hydrated }: { hydrated: boolean }) {
         ) : (
           <>
             <a className="jump" href="#estimate">
-              View monthly receipt ↓
+              <span>
+                {bill ? (
+                  <>
+                    {sample ? "Sample savings" : "Estimated savings"}
+                    <strong>
+                      {usd(bill.savings)}
+                      <small> / month</small>
+                    </strong>
+                  </>
+                ) : (
+                  "Check the highlighted workload"
+                )}
+              </span>
+              <span>
+                View receipt <ArrowDown size={16} />
+              </span>
             </a>
-            {/* The static sample is replaced when restore() reads the local draft. */}
+
             <fieldset
               className="columns"
               aria-label="Workload and receipt"
               disabled={!hydrated}
               inert={!hydrated}
             >
-              <section className="editor" aria-label="Workload editor">
+              <section
+                className="editor"
+                aria-label="Workload editor"
+                id="workload"
+                tabIndex={-1}
+              >
                 <div className="row editorTitle">
                   <h2>
                     <SlidersHorizontal size={20} />
@@ -169,14 +214,20 @@ function Editor({ hydrated }: { hydrated: boolean }) {
                   <button
                     className="aiStart"
                     id="describe"
-                    onClick={() => setDescribing(true)}
+                    disabled={loading}
+                    onClick={openIntake}
                   >
                     <TextSearch size={17} />
-                    Describe with AI
+                    {loading ? "Loading…" : "Describe with AI"}
                   </button>
                 </div>
+                {loadFailed && (
+                  <p role="alert" className="error">
+                    AI review couldn’t load. Retry or continue manually.
+                  </p>
+                )}
                 <div className="row editorOptions">
-                  <span>Manual entry</span>
+                  <span>{sample ? "Sample workload" : "Manual entry"}</span>
                   <button className="quiet" onClick={() => reset()}>
                     <RotateCcw size={14} />
                     {sample ? "Reset example" : "Try a support bot example"}
@@ -199,6 +250,7 @@ function Editor({ hydrated }: { hydrated: boolean }) {
                     <div className={"line " + (open ? "open" : "")} key={i}>
                       <button
                         className="summary"
+                        id={"line-" + i}
                         aria-expanded={open}
                         onClick={() => setActive(open ? -1 : i)}
                       >
@@ -398,6 +450,7 @@ function Editor({ hydrated }: { hydrated: boolean }) {
                                   items.filter((_, index) => index !== i),
                                 );
                                 setActive(Math.max(0, i - 1));
+                                focusLine(Math.max(0, i - 1));
                               }}
                             >
                               <Trash2 size={17} />
@@ -456,6 +509,9 @@ function Editor({ hydrated }: { hydrated: boolean }) {
                     </p>
                   )}
                 </div>
+                <a href="#workload" className="backToEditor">
+                  ↑ Edit workload
+                </a>
               </aside>
             </fieldset>
           </>

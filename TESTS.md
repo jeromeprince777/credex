@@ -34,6 +34,8 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | drops unknown versions and stays usable without storage | Recovery from stale versions and blocked writes |
 | flags context overflow and preserves the last valid edit | Restore after exceeding a model limit |
 | protects the initial sample until the draft is ready | Pause JavaScript, verify disabled controls, release scripts, edit and reload |
+| navigates a live mobile estimate with the keyboard | Update savings at 375px, jump both ways and retain focus on add and remove |
+| keeps the manual editor usable if the AI script cannot load | Abort the on-demand JavaScript request and recalculate manually |
 
 ## Intake checks
 

@@ -673,7 +673,8 @@ details[open] summary svg:last-child {
   gap: 5px;
   min-height: 32px;
 }
-.jump {
+.jump,
+.backToEditor {
   display: none;
 }
 .changes b {
@@ -682,10 +683,83 @@ details[open] summary svg:last-child {
 @media (max-width: 930px) {
   .jump {
     display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 610px;
+    color: #00583f;
+    background: var(--mint);
+    margin: -6px auto 16px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: 1px solid #c2e7d3;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .jump span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .jump strong {
+    display: block;
+    font-size: 24px;
+    letter-spacing: -0.6px;
+    line-height: 1.2;
+  }
+  .jump small {
+    display: inline;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #125f4a;
+  }
+  .jump span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .backToEditor {
+    display: flex;
     justify-content: center;
+    margin: 20px auto 0;
+    min-height: 44px;
     color: var(--green);
-    margin: -10px auto 18px;
+  }
+  #estimate,
+  #workload {
+    scroll-margin-top: 16px;
+  }
+  .editor .aiStart,
+  .editor .actions button,
+  .editor input[type="number"],
+  .editor select,
+  .add,
+  .quiet,
+  .intake button {
+    min-height: 44px;
+  }
+  .editor .actions button {
+    width: 44px;
+  }
+  .editor input[type="number"],
+  .editor select,
+  .intake select,
+  .intake input[type="number"] {
+    font-size: 16px;
+  }
+  .editor input[type="range"] {
     min-height: 32px;
+  }
+  .toggles label,
+  .math .references a {
+    min-height: 40px;
+  }
+  .editor .summary:focus-visible {
+    outline-offset: -4px;
+  }
+  .editor .underneath {
+    row-gap: 6px;
   }
 }
 .hint {

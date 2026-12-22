@@ -129,3 +129,45 @@ test("protects the initial sample until the draft is ready", async ({
   await page.reload();
   await expect(requests).toHaveValue("12345");
 });
+
+test("navigates a live mobile estimate with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const requests = page.getByRole("spinbutton", { name: /Requests/ });
+  await expect(requests).toBeEnabled();
+  const jump = page.getByRole("link", { name: /View receipt/ });
+  await expect(jump).toContainText("$286.40");
+  await expect(jump).toBeInViewport();
+  await requests.fill("0");
+  await expect(jump).toContainText("$152.00");
+  await jump.press("Enter");
+  await expect(page.getByRole("complementary")).toBeFocused();
+  await page.getByRole("link", { name: /Edit workload/ }).press("Enter");
+  await expect(
+    page.getByRole("region", { name: "Workload editor" }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Add workload" }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Chat", exact: true }),
+  ).toBeFocused();
+  await page
+    .getByRole("button", { name: "Remove Chat", exact: true })
+    .press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Ticket tagging", exact: true }),
+  ).toBeFocused();
+  await expect(page.getByText("Sample workload")).toHaveCount(0);
+});
+
+test("keeps the manual editor usable if the AI script cannot load", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Describe with AI" });
+  await expect(button).toBeEnabled();
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await button.click();
+  await expect(page.getByText(/AI review couldn’t load/)).toBeVisible();
+  await page.getByRole("spinbutton", { name: /Requests/ }).fill("0");
+  await expect(page.getByRole("complementary")).toContainText("$152.00");
+});

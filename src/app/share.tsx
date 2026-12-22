@@ -181,6 +181,10 @@ function Contact({ report }: { report: Report }) {
   );
 }
 
+function focusLink(node: HTMLInputElement | null) {
+  if (node && document.activeElement === document.body) node.focus();
+}
+
 export default function Share({
   lines,
   options,
@@ -219,6 +223,7 @@ export default function Share({
         <>
           <h3>Share this receipt</h3>
           <input
+            ref={focusLink}
             aria-label="Public receipt URL"
             readOnly
             value={report.url}

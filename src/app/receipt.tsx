@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Share from "./share";
 import { offer, usd } from "../lib/sharing";
 import {
@@ -84,6 +85,7 @@ export default function Receipt({
   options,
   setOptions,
 }: Props) {
+  const [showMath, setShowMath] = useState(false);
   const percent = bill.before.isZero()
     ? 0
     : bill.savings.div(bill.before).mul(100).toFixed(1);
@@ -187,142 +189,144 @@ export default function Receipt({
           ))}
         </div>
       </div>
-      <details>
+      <details onToggle={(e) => setShowMath(e.currentTarget.open)}>
         <summary>
           <Calculator size={17} />
           Show the math
           <ChevronDown size={16} />
         </summary>
-        <div className="math">
-          <p>
-            USD per million text tokens. Assume equal usage across models,
-            including reasoning in output, and no existing discounts. Actual
-            token counts and quality can vary.
-          </p>
-          <div className="toggles">
-            {levers.map((k) => (
-              <label key={k}>
-                <input
-                  type="checkbox"
-                  checked={options[k]}
-                  onChange={(e) =>
-                    setOptions({ ...options, [k]: e.target.checked })
-                  }
-                />
-                {k}
-              </label>
-            ))}
-          </div>
-          <p>
-            Compare a full switch with a partial route. Price the winning
-            traffic first, batch whole requests next, then allow up to one cache
-            read per pair of synchronous requests.
-          </p>
-          <label>
-            <span className="row">
-              DeepSeek peak traffic <b>{options.peak}%</b>
-            </span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={options.peak}
-              onChange={(e) =>
-                setOptions({ ...options, peak: Number(e.target.value) })
-              }
-            />
-          </label>
-          <small>
-            Peak rates are double. Weekdays 01–04 and 06–10 UTC, excluding
-            Chinese public holidays. Default assumes roughly uniform traffic.
-          </small>
-          {bill.lines.map((r, i) => {
-            const l = lines[i],
-              base = r.baseline;
-            const providers = new Set([
-              r.current.provider,
-              ...r.selected.legs.map((g) => g.model.provider),
-              ...r.candidates.slice(0, 3).map((p) => p.model.provider),
-              ...(r.route ? [r.route.model.provider] : []),
-            ]);
-            return (
-              <section key={i}>
-                <h3>
-                  {titles[i]} · {usd(r.savings)} saved
-                </h3>
-                <p>
-                  {r.current.name} at standard rates costs{" "}
-                  {l.requests.toLocaleString("en-US")} × ({l.input} × $
-                  {base.rates.input.toString()} + {l.output} × $
-                  {base.rates.output.toString()}) / 1M = {usd(r.before)}.
-                </p>
-                <p>
-                  {r.feasible
-                    ? "Lowest cost under enabled changes. "
-                    : "Quality or budget conflict. Keeping baseline. "}
-                  {r.selected.model.tradeoff}
-                </p>
-                {r.selected.legs.map((leg) => (
-                  <Rates leg={leg} line={l} key={leg.model.id} />
-                ))}
-                <p>
-                  <strong>After changes · {usd(r.selected.total)}/mo</strong>
-                </p>
-                {r.route ? (
+        {showMath && (
+          <div className="math">
+            <p>
+              USD per million text tokens. Assume equal usage across models,
+              including reasoning in output, and no existing discounts. Actual
+              token counts and quality can vary.
+            </p>
+            <div className="toggles">
+              {levers.map((k) => (
+                <label key={k}>
+                  <input
+                    type="checkbox"
+                    checked={options[k]}
+                    onChange={(e) =>
+                      setOptions({ ...options, [k]: e.target.checked })
+                    }
+                  />
+                  {k}
+                </label>
+              ))}
+            </div>
+            <p>
+              Compare a full switch with a partial route. Price the winning
+              traffic first, batch whole requests next, then allow up to one
+              cache read per pair of synchronous requests.
+            </p>
+            <label>
+              <span className="row">
+                DeepSeek peak traffic <b>{options.peak}%</b>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={options.peak}
+                onChange={(e) =>
+                  setOptions({ ...options, peak: Number(e.target.value) })
+                }
+              />
+            </label>
+            <small>
+              Peak rates are double. Weekdays 01–04 and 06–10 UTC, excluding
+              Chinese public holidays. Default assumes roughly uniform traffic.
+            </small>
+            {bill.lines.map((r, i) => {
+              const l = lines[i],
+                base = r.baseline;
+              const providers = new Set([
+                r.current.provider,
+                ...r.selected.legs.map((g) => g.model.provider),
+                ...r.candidates.slice(0, 3).map((p) => p.model.provider),
+                ...(r.route ? [r.route.model.provider] : []),
+              ]);
+              return (
+                <section key={i}>
+                  <h3>
+                    {titles[i]} · {usd(r.savings)} saved
+                  </h3>
                   <p>
-                    Routing trial at {l.easy}% to {r.route.model.name}, rest on{" "}
-                    {r.current.name} · {usd(r.route.total)}/mo.{" "}
-                    {r.selected.kind === "route"
-                      ? "Selected."
-                      : "Excluded from the total."}
+                    {r.current.name} at standard rates costs{" "}
+                    {l.requests.toLocaleString("en-US")} × ({l.input} × $
+                    {base.rates.input.toString()} + {l.output} × $
+                    {base.rates.output.toString()}) / 1M = {usd(r.before)}.
                   </p>
-                ) : (
                   <p>
-                    No eligible split. Routing requires non-frontier quality,
-                    easy requests, a qualifying original and a cheaper
-                    qualifying model.
+                    {r.feasible
+                      ? "Lowest cost under enabled changes. "
+                      : "Quality or budget conflict. Keeping baseline. "}
+                    {r.selected.model.tradeoff}
                   </p>
-                )}
-                <h3>Best full-volume options</h3>
-                {r.candidates.slice(0, 3).map((c) => (
-                  <div className="candidate" key={c.model.id}>
-                    <div className="row">
-                      {c.model.name}
-                      <b>{usd(c.total)}</b>
+                  {r.selected.legs.map((leg) => (
+                    <Rates leg={leg} line={l} key={leg.model.id} />
+                  ))}
+                  <p>
+                    <strong>After changes · {usd(r.selected.total)}/mo</strong>
+                  </p>
+                  {r.route ? (
+                    <p>
+                      Routing trial at {l.easy}% to {r.route.model.name}, rest
+                      on {r.current.name} · {usd(r.route.total)}/mo.{" "}
+                      {r.selected.kind === "route"
+                        ? "Selected."
+                        : "Excluded from the total."}
+                    </p>
+                  ) : (
+                    <p>
+                      No eligible split. Routing requires non-frontier quality,
+                      easy requests, a qualifying original and a cheaper
+                      qualifying model.
+                    </p>
+                  )}
+                  <h3>Best full-volume options</h3>
+                  {r.candidates.slice(0, 3).map((c) => (
+                    <div className="candidate" key={c.model.id}>
+                      <div className="row">
+                        {c.model.name}
+                        <b>{usd(c.total)}</b>
+                      </div>
+                      <small>
+                        {
+                          ["Basic", "Standard", "Frontier"][
+                            c.model.tiers[tasks.indexOf(l.task)]
+                          ]
+                        }{" "}
+                        · {c.model.tradeoff}
+                      </small>
                     </div>
-                    <small>
-                      {
-                        ["Basic", "Standard", "Frontier"][
-                          c.model.tiers[tasks.indexOf(l.task)]
-                        ]
-                      }{" "}
-                      · {c.model.tradeoff}
-                    </small>
-                  </div>
-                ))}
-                {r.candidates.length < 3 && (
-                  <p>
-                    Fewer than three models meet task, quality and context
-                    limits.
-                  </p>
-                )}
-                <p>Sources checked {checked}</p>
-                {[...providers].map((provider) => (
-                  <References provider={provider} key={provider} />
-                ))}
-              </section>
-            );
-          })}
-          <p>
-            <strong>Meterline scenario</strong> · A hypothetical 20% off all
-            remaining charges saves another {usd(bill.meterline)}, leaving{" "}
-            {usd(bill.withMeterline)} / month. Excluded from savings above.
-          </p>
-          <p>
-            <FlaskConical size={15} /> Test changes on 50 labelled cases and
-            check errors and latency before rollout.
-          </p>
-        </div>
+                  ))}
+                  {r.candidates.length < 3 && (
+                    <p>
+                      Fewer than three models meet task, quality and context
+                      limits.
+                    </p>
+                  )}
+                  <p>Sources checked {checked}</p>
+                  {[...providers].map((provider) => (
+                    <References provider={provider} key={provider} />
+                  ))}
+                </section>
+              );
+            })}
+            <p>
+              <strong>Meterline scenario</strong> · A hypothetical 20% off all
+              remaining charges saves another {usd(bill.meterline)}, leaving{" "}
+              {usd(bill.withMeterline)} / month. Excluded from savings above.
+            </p>
+            <p>
+              <FlaskConical size={15} /> Test changes on 50 labelled cases and
+              check errors and latency before rollout.
+            </p>
+          </div>
+        )}
       </details>
       <Share
         key={JSON.stringify([lines, options])}
