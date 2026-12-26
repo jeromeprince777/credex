@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { dateCoverage, distinctQuotes, istDate } from "./evidence.mjs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const tracked = new Set(git("ls-files").split("\n"));
@@ -104,8 +105,8 @@ function sections(name, n, min, max) {
     count(name + " " + (i + 1), body, min, max);
     if (name === "CUSTOMER_CONVERSATIONS")
       check(
-        (body.match(/[“"][^"”\n]+[”"]/g) || []).length >= 3,
-        "Check three verbatim quotes for interview " + (i + 1),
+        distinctQuotes(body) >= 3,
+        "Check three distinct verbatim quotes for interview " + (i + 1),
       );
   }
 }
@@ -126,15 +127,26 @@ check(
   "Check the five FAQs",
 );
 const windowDays = Array.from({ length: 6 }, (_, i) => "2026-12-" + (22 + i));
-const dates = new Set(
-  git("log", "main", "--format=%at")
-    .split("\n")
-    .map((time) =>
-      new Date(Number(time) * 1000 + 19800000).toISOString().slice(0, 10),
-    )
-    .filter((d) => windowDays.includes(d)),
-);
+const today = istDate(Date.now());
+const committed = git("log", "main", "--format=%at")
+  .split("\n")
+  .map((time) => istDate(Number(time) * 1000));
+const {
+  observed: dates,
+  remaining,
+  possible,
+} = dateCoverage(windowDays, committed, today);
 console.log("Commit dates on main in IST", [...dates].sort().join(", "));
+console.log(
+  "Available dates without a commit in IST",
+  remaining.join(", ") || "none",
+);
+check(
+  possible >= 5,
+  "At most " +
+    possible +
+    " dates are reachable with new work. Check for existing unmerged history.",
+);
 check(dates.size >= 5, "Need five real commit dates in the six-day window");
 const entries = docs.BUILD_LOG.trim().split(/^## /m).slice(1);
 const recorded = new Set();
@@ -146,6 +158,7 @@ for (const entry of entries) {
     continue;
   }
   const date = parsed[2];
+  check(date <= today, "Future log entry " + date);
   check(!recorded.has(date), "Duplicate log date " + date);
   recorded.add(date);
   for (const [index, label] of [
@@ -168,6 +181,10 @@ for (const entry of entries) {
 }
 for (const date of dates)
   check(recorded.has(date), "Missing log for commit date " + date);
+for (const date of windowDays) {
+  if (date < today)
+    check(recorded.has(date), "Missing daily entry for " + date);
+}
 check(
   recorded.size === 6,
   "Log has " + recorded.size + " of six dates. Record only actual days.",
