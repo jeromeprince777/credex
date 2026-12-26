@@ -1,6 +1,12 @@
-# Workload extraction
+# Workload extraction prompts
 
-Only the Worker calls `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. [Workers AI JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) is a formatting aid. Zod rejects invalid JSON, undeclared keys, invalid enum values, unbounded numbers, excessive lines and mismatched provider/model pairs. The model has no tools and no access to prices. The app sends the UTF-8 JSON object as the user message so a description cannot create new message roles. User review remains mandatory because schema compliance cannot establish truth.
+The [Worker](src/worker/prompt.ts) calls `@cf/meta/llama-3.3-70b-instruct-fp8-fast` to turn a description into an editable draft. All prices and recommendations come from the deterministic calculator.
+
+## Design and safeguards
+
+- **Isolate user text.** The description is a JSON value in a single user message. The model has no tools or pricing data.
+- **Preserve uncertainty.** Unknown fields remain null. A nightly schedule cannot establish a monthly total.
+- **Validate twice.** [Workers AI JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) guides the response format. [Zod and the evidence checks](src/lib/intake.ts) reject invalid structures, remove unsupported guesses and flag uncertain periods. A person confirms the workload before calculation.
 
 ## Version 2 system message
 
@@ -261,11 +267,15 @@ Omit personal information. If no workload is present return no lines.
 
 ## Observed comparison on 22 December 2026
 
-Both versions were run against the deployed Worker with the same two synthetic descriptions. Observations refer to validated endpoint responses. Raw provider output was not logged.
+The deployed Worker processed the same two synthetic inputs with each prompt. The results below describe the validated responses. The application did not log raw provider output.
+
+### Case 1 · Two different reporting periods
 
 > We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.
 
 Both runs produced a monthly 40,000-chat line and a separate 200,000-ticket classification line with unknown period. Both tasks were marked inferred. Exact models, token counts and percentages stayed unknown. The review requires confirmation of the second monthly volume.
+
+### Case 2 · Grouped digits and zero batch eligibility
 
 > Our support chat uses GPT-6.1 Terra for 12,000 requests per month. Mean 1,300 input tokens and 210 output tokens per chat. The first 30% is identical. None can wait. Separately, we tag 500 tickets every night on Claude Haiku 5.5 with 400 input and 25 output tokens each.
 

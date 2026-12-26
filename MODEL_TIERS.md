@@ -1,6 +1,18 @@
-# Task quality thresholds
+# Model eligibility by task
 
-The thresholds map cheapest that works to 0, good enough is fine to 1 and must stay frontier to 2. A dash excludes the model. Columns are product judgments drawn from the linked provider descriptions checked 2026-12-22. These are provisional shortlists for an experiment.
+The [calculator](src/lib/cost.ts) keeps a candidate when its score in the selected task column meets or exceeds the requested threshold. A dash excludes that model for the task. Context and output limits apply separately.
+
+| Quality setting | Minimum | Eligible scores |
+| --- | ---: | --- |
+| Cheapest that works | 0 | 0, 1, 2 |
+| Good enough is fine | 1 | 1, 2 |
+| Must stay frontier | 2 | 2 |
+
+For example, Haiku 5.5 qualifies for standard ticket classification but falls below the same threshold for open-ended chat. This distinction changes which models enter the price comparison.
+
+## Evidence matrix
+
+Scores reflect product judgement based on the linked provider descriptions checked on 22 December 2026. They are provisional estimates of task suitability. The project has no measured quality or latency ranking.
 
 | Model and evidence | Chat | Classification / extraction | Summarisation | Code generation | RAG / Q&A | Agentic / multi-step |
 |---|---:|---:|---:|---:|---:|---:|
@@ -28,7 +40,7 @@ The thresholds map cheapest that works to 0, good enough is fine to 1 and must s
 
 Astra is the flagship for complex work including research and code. Extending that placement to routine text tasks is a conservative assumption for users who insist on frontier models. Terra's writing, interpretation and computer use capabilities justify a general-purpose starting point. Code and retrieval placements are especially uncertain. Luna targets focused, high-volume work. Fixed labels and constrained extraction fit that description. Free-form replies and summaries may omit details. Leave code, grounded answers and multi-step execution out until evaluated.
 
-Anthropic describes Fable and Opus as demanding reasoning and agentic coding choices. Sonnet targets speed and quality together. Haiku's classification and extraction focus warrants a higher score for constrained labels than open-ended replies. Google positions Carbon for advanced reasoning, Helium for everyday tasks and subagents, and Flash-Lite for throughput. Those are starting points. The classification uplift assumes a fixed label set.
+Anthropic describes Fable and Opus as demanding reasoning and agentic coding choices. Sonnet targets speed and quality together. Haiku's classification and extraction focus warrants a higher score for constrained labels than open-ended replies. Google positions Carbon for advanced reasoning, Helium for everyday tasks and subagents, and Flash-Lite for throughput. Those are starting points. The higher classification score assumes a fixed set of labels.
 
 Mistral Large supports reasoning and agents. Small combines instruction following and code, with greater uncertainty on grounding and long tool sequences. For Ministral, limit trials to supervised short text. A provider's largest offering does not automatically clear the cross-provider frontier threshold.
 
@@ -36,7 +48,7 @@ DeepSeek lists JSON, thinking and tools. Together lists structured output, tools
 
 ## Routing assumptions
 
-Both legs must independently clear the same threshold. Frontier lines cannot route. Suggested easy shares are trial budgets, editable from 0% to 99%, with no measured distribution behind them.
+Each model in a split must qualify for the task. Frontier workloads stay on a single model. The percentages below are editable starting assumptions, from 0% to 99%. Replace them with the observed frequency of routine requests when available.
 
 | Task | Initial share | First cases to try |
 |---|---:|---|
