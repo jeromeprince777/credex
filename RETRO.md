@@ -1,10 +1,10 @@
 # Token Receipt retrospective
 
-This account covers work through 22 December 2026. Jerome supplied the ratings. Codex drafted the narrative from the commits, test output and deployed checks. The distinction matters wherever an automated check is described.
+**Through 26 December 2026.** Jerome supplied the self-ratings and interview notes. Codex drafted this account from the Git history, test output and deployment checks.
 
 ## 1. The disappearing edit
 
-The most troubling failure was a perfectly ordinary number. A browser entered 12,345 monthly requests, tried AI review, received a rate limit and returned to the editor. The field said 40,000. A plausible sample total had silently replaced the user's work. The [failing run](https://github.com/jeromeprince777/credex/actions/runs/50991003184) also timed out in a separate test that switched providers and reloaded the page.
+A browser test entered 12,345 monthly requests, opened AI review and hit a rate limit. When it returned to the editor, the field showed 40,000. A plausible sample total had silently replaced the user's work. The [failing run](https://github.com/jeromeprince777/credex/actions/runs/50991003184) also timed out in a separate test that switched providers and reloaded the page.
 
 The rate limit made the recovery path an obvious suspect. But that couldn't explain why the manual provider test failed too. Both tests interacted with the editor immediately after navigation. The static page displayed an editable sample before React finished reading the saved draft. When the browser mounted the restored editor it could discard an edit made in that interval.
 
@@ -16,7 +16,7 @@ To isolate the timing, Codex held back the JavaScript responses in Playwright wh
 
 The early phone layout put the whole editor first. A small link labelled “View monthly receipt” jumped to the result. Keeping the inputs together made comparisons easy on desktop, where the receipt sits alongside them. On a phone, the same choice hid the reason to keep going.
 
-The [375-pixel screen](docs/receipt-375.png) makes the constraint concrete. Even just one expanded chat workload needs fields for provider, model, task, quality, volume, token counts and three percentages. Asking someone to scroll past those controls to discover whether the exercise is worth five minutes felt backward.
+On the [375-pixel screen](docs/receipt-375.png), one expanded chat workload needs fields for provider, model, task, quality, volume, token counts and three percentages. Asking someone to scroll past those controls to discover whether the exercise is worth five minutes felt backward.
 
 The revised layout puts the estimated monthly saving inside the link. It says “Sample savings” until the example changes. The detailed receipt still lives below the editor, with a way back to the controls. Both views read the same calculation, so there's only one amount to explain.
 
@@ -40,13 +40,13 @@ One mistake in the generated browser tests was a page-wide search for an alert. 
 
 The price check was separate from those tests. For 200,000 tagging requests, 600 input tokens at $1 per million and 40 output tokens at $5 per million give $160. The alternative costs $16 before batch and $8 after it. The [saved receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/r/b3275746-7bec-46f0-b915-f1766a8967b3) shows that $152 difference.
 
-Codex performed these checks. Independent candidate review of the generated code remains unconfirmed. The video uses sample data and shows email delivery disabled.
+Codex ran the checks described here. The project record does not establish which generated changes Jerome reviewed independently. The video uses sample data and shows email delivery disabled.
 
 Jerome used phone AI with permission to summarise three live product walkthroughs. At the participants’ request, he made no audio recordings. He confirmed the wording and permission to quote the participants. Codex checked all nine excerpts against the supplied text.
 
 ## 5. Self-ratings and supporting evidence
 
-Jerome confirmed all five scores below. The supporting examples come from the project record. These ratings are personal assessments. The acceptance checks and missing evidence remain separate.
+Jerome supplied these ratings. The examples describe what the project record supports and where the evidence is incomplete.
 
 - **Discipline — 10/10.** Focused commits and linked pull requests preserve the failed browser run, the fix and its regression test, although the history as of 26 December covers only two calendar dates.
 - **Code quality — 10/10.** The browser and Worker share input validation and calculation logic, while public reports use a separate projection that leaves contact details out.

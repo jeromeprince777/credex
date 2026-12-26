@@ -1,13 +1,45 @@
+# Token Receipt build log
+
+All dates use India Standard Time. The repository records commits on **22 and 26 December**. Jerome also reported working offline in Antigravity. The available records do not establish which edits, hours or decisions belong to each intervening day. Days 2–4 identify those gaps. An unreported day does not establish a day off.
+
 ## Day 1 — 2026-12-22
-**Hours worked:** About 1.80 hours of observed AI-assisted build time through 14:36 IST (10:37–10:52, 10:54–11:05, 11:22–11:35, 11:47–12:04, 13:28–13:43, 13:48–14:02, 14:07–14:21 and 14:27–14:36). Personal time unreported.
-**Shipped today:** Set up CI (385ce0c, 2d65ab7, b144f7b) and deployed the initial calculator (7d6415b, f5d651e). Continued the next milestone early with 18 models across six providers, routing and device persistence (8b6a77e, a9d8ce8, ece1ad8). Added guarded extraction (c1091f5), fixed period evidence (e2d17cb) and deployed review (bd0faca). 29 unit tests and 13 browser tests passed. Five separate real Workers AI calls settled in D1. Deployed public receipts, private requests and social previews (def6845, 6227e7a). Extended coverage to 36 unit and 16 browser cases (822e26a). A separate live check found one synthetic pending request with zero email attempts. The first CI run on merged main (653008e) failed on edit recovery and persistence. Pausing scripts reproduced an editable sample before draft restoration. Disabled early input and added a regression test (adac5b0). Added the mobile estimate and deferred AI review (b9765dd), modelled the launch funnel (9888068), retained previous public assets (f7ffc54), added an evidence audit (34fe93c) and deferred offscreen layout (89ae5e5). All 36 unit and 19 local browser tests passed. Final mobile editor scores were 99–100 for performance and 100 for accessibility and best practices. Published the two-minute walkthrough with synthetic narration and captions (2a19577), verified playback signed out and documented the retrospective with confirmed ratings (7431d6b). Added a separately priced nineteenth model on Together (e4e4271), per-line reasons and hypothetical discounts (07aaaf1) and final email failure handling (cb726c6). Lint, type-check, production build, 42 unit tests and 19 local browser tests passed. Reused standard prices across route splits (e6b3603) and tested a script outage and simulated email retry (2cd4d65). All 42 unit tests and 21 browser tests passed. Confirmed 99, 98 and 99 for mobile performance on the updated stylesheet. Reproduced a joined accessible label by blocking styles and fixed the markup (6a86c25). All 22 local browser cases passed.
-**Learned:** At 50% reuse, 20,000 Terra reads save $22.80 before $6 in extra writes. The expanded comparison picks Mistral Small 4 for chat. Applying Terra's $16.80 cache saving to the new model would count a benefit the plan no longer has. The hand check gives $21.60 chat plus $8 tagging. Reusing unit prices while recalculating discounts preserved the results across 684 cases.
-**Stuck on:** Scoped an ambiguous alert selector, corrected CI setup order and saw an old receipt once during deployment. A comma in 12,000 broke the monthly period check, fixed by normalising grouped digits before splitting clauses. DeepSeek lists only two distinct text models. A stale page requested removed CSS. The host benchmark also changed between mobile runs. One share action stalled during rollout and three subsequent checks succeeded. The editor now offers a reload link after six seconds if scripts fail. Customer demand and the assumed 5% booking rate remain unverified.
-**Tomorrow:** Review the first interview if available and compare what the participant understood against the receipt. One test email is authorised. Configure a verified sender and check the delivered receipt against the public link when credentials and a test inbox are available.
+**Hours worked:** 1.80 hours of observed AI-assisted work across eight sessions. Personal time unreported.\
+**Shipped today:** Deployed the [calculator](https://github.com/jeromeprince777/credex/commit/7d6415b), [AI review](https://github.com/jeromeprince777/credex/commit/bd0faca), [public receipts](https://github.com/jeromeprince777/credex/commit/def6845) and [demo](https://github.com/jeromeprince777/credex/commit/2a19577). Expanded the catalogue to 19 models, tested recovery from script failures and fixed [accessible field names](https://github.com/jeromeprince777/credex/commit/6a86c25). The final local run passed 42 unit and 22 browser tests.\
+**Learned:** Keeping Terra for chat would save $16.80 through caching. Switching to Mistral Small 4 changes the eligible traffic, so counting both savings would overstate the result. The winning plan costs $21.60 for chat and $8 for tagging.\
+**Stuck on:** A saved draft could overwrite a new edit while the editor loaded. Delaying JavaScript reproduced the failure. The [fix](https://github.com/jeromeprince777/credex/commit/adac5b0) locks the sample until the saved draft is ready. A separate intake check misread the comma in 12,000 as a clause boundary. [Normalising grouped digits](https://github.com/jeromeprince777/credex/commit/e2d17cb) restored the monthly count.\
+**Tomorrow:** Observe a developer using the receipt and check delivery once a verified sender and test inbox are available.
+
+## Day 2 — 2026-12-23
+**Hours worked:** Unreported.\
+**Shipped today:** No dated commit or release identified.\
+**Learned:** No dated notes available.\
+**Stuck on:** No blocker recorded.\
+**Tomorrow:** No plan recorded for 24 December.
+
+## Day 3 — 2026-12-24
+**Hours worked:** Unreported.\
+**Shipped today:** No dated commit or release identified.\
+**Learned:** No dated notes available.\
+**Stuck on:** No blocker recorded.\
+**Tomorrow:** No plan recorded for 25 December.
+
+## Day 4 — 2026-12-25
+**Hours worked:** Unreported.\
+**Shipped today:** No dated commit or release identified.\
+**Learned:** No dated notes available.\
+**Stuck on:** No blocker recorded.\
+**Tomorrow:** No plan recorded for 26 December.
 
 ## Day 5 — 2026-12-26
-**Hours worked:** About 0.15 hours of observed AI-assisted work through 13:42:37 IST (13:24:38–13:28 and 13:37:08–13:42:37). Jerome reported three walkthroughs of roughly 30 minutes each. Their dates and other personal hours are unreported, so the calls are excluded from this daily total.
-**Shipped today:** Checked the repository, app and demo signed out. Added checks for distinct quotations and work dates (f364be8). After preparing questions (24bf86b), reviewed three approved call summaries (71d9674). Added private INR totals, task-specific tests for comparing models and local printing (da215fd). The sample initially spilled onto a second page. Adjusted print spacing and verified a single A4 page with INR shown (b96ac81). Lint, type-check, the build, 45 unit tests and 25 local browser tests passed.
-**Learned:** A share link already existed, but one developer wanted a document to show a lead. Printing now works without creating a public link. A second developer trusted the calculation and still wanted to test the model against real inputs.
-**Stuck on:** Two participants pay for their own usage. The third uses a startup account managed by others. The calls included live testing and ran longer than the requested 10–15 minutes. Inbox delivery remains unverified. No local branch or reflog showed commits for 23–25 December. With new work on 27 December, visible history can reach three dates.
-**Tomorrow:** Seek feedback from another API payer, recheck any original history that becomes available and verify pricing and sender configuration before the final review.
+**Hours worked:** About 0.26 hours of observed AI-assisted work through 13:55 IST. Jerome reported three walkthroughs of about 30 minutes each. The call dates are unconfirmed, so their duration is excluded from this total.\
+**Shipped today:** Verified the [public deployment](https://token-receipt-jerome.jeromeprince777.workers.dev/), added [submission checks](https://github.com/jeromeprince777/credex/commit/f364be8) and documented [three product walkthroughs](CUSTOMER_CONVERSATIONS.md). The [receipt update](https://github.com/jeromeprince777/credex/commit/da215fd) added INR totals, task-specific evaluation guidance and private printing. The [release](https://github.com/jeromeprince777/credex/commit/b942bf1) passed 45 unit and 25 local browser tests. Revised the [architecture guide](ARCHITECTURE.md) and checked the [mobile measurements](docs/mobile-audits.json) against the deployed release.\
+**Learned:** A developer wanted a document to send to a team lead even though the app already had a public link. The new print option lets the team discuss the estimate without publishing it. Another developer trusted the price comparison but needed a way to check output quality.\
+**Stuck on:** The sample with INR totals spilled onto a second page. [Tighter print spacing](https://github.com/jeromeprince777/credex/commit/b96ac81) brought it back to one A4 page. Two participants pay for API use personally. The third uses an employer-funded account. Live inbox delivery remains unverified.\
+**Tomorrow:** Seek a third API payer, confirm any available offline records, recheck prices and verify delivery if sender credentials become available.
+
+### Time records
+
+| Date | Observed sessions in IST |
+| --- | --- |
+| 22 December | 10:37–10:52, 10:54–11:05, 11:22–11:35, 11:47–12:04, 13:28–13:43, 13:48–14:02, 14:07–14:21, 14:27–14:36 |
+| 26 December | 13:24:38–13:28, 13:37:08–13:42:37, 13:48:30–13:55 |

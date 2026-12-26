@@ -1,8 +1,8 @@
-# Token Receipt walkthrough
+# Token Receipt · demo transcript
 
-[Download the MP4](https://github.com/jeromeprince777/credex/releases/download/demo-v1/Token-Receipt.mp4) · [Caption file](https://github.com/jeromeprince777/credex/releases/download/demo-v1/Token-Receipt.en.vtt) · [Final shared receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/r/b3275746-7bec-46f0-b915-f1766a8967b3)
+[Watch the demo](https://token-receipt-jerome.jeromeprince777.workers.dev/demo) · [Download the MP4](https://github.com/jeromeprince777/credex/releases/download/demo-v1/Token-Receipt.mp4) · [Caption file](https://github.com/jeromeprince777/credex/releases/download/demo-v1/Token-Receipt.en.vtt) · [Final shared receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/r/b3275746-7bec-46f0-b915-f1766a8967b3)
 
-This guided demonstration uses captures of the deployed app, a synthetic support workload, edited camera movements, pointer highlights and locally generated Kokoro narration. No customer data or customer endorsements appear. Email delivery is disabled.
+**Recorded 22 December 2026 · 2 minutes 6 seconds.** This walkthrough uses a sample workload, edited screen captures and synthetic narration generated locally with Kokoro. It shows the release before INR totals and PDF printing were added. Email delivery was disabled.
 
 ## 00:00 · The invoice
 
