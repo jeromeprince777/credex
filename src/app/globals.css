@@ -1161,6 +1161,7 @@ details[open] summary svg:last-child {
   line-height: 1.5;
 }
 #inr input {
+  margin-top: 7px;
   border: 1px solid #82968d;
   border-radius: 6px;
   background: white;
@@ -1206,6 +1207,27 @@ details[open] summary svg:last-child {
     height: auto;
     padding-bottom: 10px;
   }
+  main.wrap {
+    padding-block: 0;
+    margin-block: 0;
+  }
+  .items,
+  .totals,
+  .paperEnd {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .highlight {
+    margin: 12px 0;
+    padding: 10px 14px;
+  }
+  .choice,
+  #inr {
+    margin-bottom: 10px;
+  }
+  .printNote {
+    break-before: avoid;
+  }
   .nav a,
   .intro,
   .editor,
@@ -1227,6 +1249,7 @@ details[open] summary svg:last-child {
     display: block;
     width: 100%;
     max-width: none;
+    padding-bottom: 0;
   }
   aside {
     filter: none;
