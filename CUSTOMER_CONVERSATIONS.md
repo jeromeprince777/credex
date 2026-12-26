@@ -1,8 +1,14 @@
 # Customer conversations
 
-Jerome spoke with three friends while they tried [Token Receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/). Each call took about 30 minutes because it included a live walkthrough. The participants asked that the calls go unrecorded. Jerome respected that request and used AI on his phone to prepare summaries with their permission. He confirmed that the excerpts below reproduce the speakers’ words and that all three approved publication. Spend figures are self-reported.
+**Method.** Jerome spoke with three friends while they tried [Token Receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/). Each call took about 30 minutes because it included a live walkthrough. The participants asked that the calls go unrecorded. Jerome respected that request and used AI on his phone to prepare summaries with their permission. He confirmed that the excerpts below reproduce the speakers’ words and that all three approved publication. Spend figures are self-reported.
 
-J. and K. pay for API usage. P. uses a paid account at work, where the startup handles billing. His perspective is on using the tool with a team. A third conversation with a payer is still needed for the brief.
+**Scope.** J. and K. pay for their own API usage. P. uses an employer-funded account and described how a team evaluates a change. A third conversation with a payer is still needed. The findings below concern usability. They provide limited evidence about purchasing decisions at seed-stage companies.
+
+| Participant | Decision | Product change |
+| --- | --- | --- |
+| J. | Does the estimate fit a monthly budget in rupees? | An INR comparison using the reader’s rate |
+| K. | Will a cheaper model preserve output quality? | Checks tailored to each task |
+| P. | How can a developer present the case for batching? | A printable receipt without a public URL |
 
 ## J. — WhatsApp call · Budgeting for a student project
 
@@ -22,7 +28,7 @@ J. handles the backend and Gemini integration for a final-year study assistant. 
 
 **Biggest surprise.** A single test run cost as much as the low end of J.’s monthly budget. The receipt was clear, but comparing it with a rupee budget took another calculation.
 
-**What changed.** [View in INR](src/app/receipt.tsx) converts current spend, optimised spend and savings at a rate the reader enters. The rate stays on the device. A monthly estimate cannot catch a runaway retry loop.
+**What changed.** [View in INR](src/app/receipt.tsx) converts current spend, optimised spend and savings at a rate the reader enters. The conversion stays in the current view and appears on the printout only when visible. A monthly estimate cannot catch a runaway retry loop.
 
 ## K. — Instagram call · Quality checks before a model switch
 
