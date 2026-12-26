@@ -112,6 +112,12 @@ function sections(name, n, min, max) {
 }
 sections("RETRO", 5, 150, 400);
 sections("CUSTOMER_CONVERSATIONS", 3, 150, 300);
+check(
+  !/conversation with a payer is still needed/i.test(
+    docs.CUSTOMER_CONVERSATIONS,
+  ),
+  "Confirm three API payers. A walkthrough with a user of an employer-paid account is recorded separately.",
+);
 for (const [label, max] of [
   ["Headline", 10],
   ["Subheadline", 25],
@@ -190,7 +196,7 @@ check(
   "Log has " + recorded.size + " of six dates. Record only actual days.",
 );
 console.log(
-  "Manually verify permissions, quotes, live links, inbox delivery, CI and video playback.",
+  "Manually verify participant eligibility, duration, permissions, quotes, live links, inbox delivery, CI and video playback.",
 );
 for (const item of issues) console.error("OPEN", item);
 if (issues.size) process.exitCode = 1;

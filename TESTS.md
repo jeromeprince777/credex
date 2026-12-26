@@ -38,6 +38,8 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | can recover a blocked editor without losing the saved workload | Abort the initial scripts, follow the HTML reload link and restore the last valid draft |
 | navigates a live mobile estimate with the keyboard | Update savings at 375px, jump both ways and retain focus on add and remove |
 | keeps the manual editor usable if the AI script cannot load | Abort the on-demand JavaScript request and recalculate manually |
+| converts estimates at a private INR rate without changing the public workload | Invalid rates, rupee formatting, recalculation, 375px overflow, storage and publish request |
+| gives task-specific checks before a model change | Chat, JSON extraction and code test instructions update with the task |
 
 ## Submission checks
 
@@ -99,7 +101,7 @@ Run `pnpm test` for ten additional cases in `src/worker/reports.test.ts`. These 
 | keeps local browser submissions offline even with sender secrets | Local end-to-end request with zero send attempts |
 | reuses the provider key on retry and stops before expiry | Rate-limited transport and 23-hour cutoff |
 
-Run `pnpm build` and `pnpm e2e` for four cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
+Run `pnpm build` and `pnpm e2e` for five cases in `tests/sharing.spec.ts`. Use the local emulator with email secrets unset. Setting TEST_URL writes a public example report and skips the contact case.
 
 | Test | Coverage |
 |---|---|
@@ -107,6 +109,7 @@ Run `pnpm build` and `pnpm e2e` for four cases in `tests/sharing.spec.ts`. Use t
 | saves a private request locally and keeps contact fields off the report | Optional fields, call request, unavailable email, localStorage and public HTML |
 | keeps the public receipt through a mail retry and confirms acceptance once | Substitute both HTTP responses, check consent, retained link and provider acceptance copy without a send |
 | keeps estimates readable when sharing fails | Efficient stack, alert offer, HTTP 429 |
+| prints a receipt locally without publishing or exposing the private form | Intercepts the print action, checks no report request, then verifies print styles with a populated contact form |
 
 ## Live evidence
 

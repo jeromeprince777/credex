@@ -7,9 +7,96 @@ import {
   Calculator,
   ArrowUpRight,
   FlaskConical,
+  Printer,
+  IndianRupee,
 } from "lucide-react";
+import type Decimal from "decimal.js";
 import { checked, sources, tasks, type Line } from "../lib/catalogue";
 import { calculate, defaults, levers, type Traffic } from "../lib/cost";
+
+const checks: Record<Line["task"], string> = {
+  Chat: "Compare the same conversations for invented facts, missed instructions and generic replies.",
+  "Classification / extraction":
+    "Validate JSON against your schema. Check for missing fields and facts absent from the source.",
+  Summarisation:
+    "Check names, dates and action items against the original document.",
+  "Code generation":
+    "Run the same unit tests and inspect edge cases in both outputs.",
+  "RAG / Q&A":
+    "Verify each citation and try a question the sources cannot answer.",
+  "Agentic / multi-step":
+    "Replay tool calls in a sandbox and check arguments, permissions and stop conditions.",
+};
+
+// Format only after conversion so fractional cents are not lost.
+function rupees(amount: Decimal, rate: string) {
+  const converted = amount.mul(rate);
+  if (converted.gt(0) && converted.lt("0.01")) return "<₹0.01";
+  const [whole, fraction] = converted.toFixed(2).split(".");
+  return "₹" + BigInt(whole).toLocaleString("en-IN") + "." + fraction;
+}
+
+function ReceiptTools({ bill }: Pick<Props, "bill">) {
+  const [open, setOpen] = useState(false);
+  const [rate, setRate] = useState("");
+  const valid = /^\d{1,5}(?:\.\d{1,6})?$/.test(rate) && Number(rate) > 0;
+  return (
+    <>
+      <div className="receiptTools">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="inr"
+          onClick={() => setOpen(!open)}
+        >
+          <IndianRupee size={15} aria-hidden="true" />
+          {open ? "Hide INR" : "View in INR"}
+        </button>
+        <button type="button" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" />
+          Print / Save PDF
+        </button>
+      </div>
+      <div id="inr" hidden={!open}>
+        <label>
+          Rupees per US dollar
+          <input
+            type="text"
+            inputMode="decimal"
+            maxLength={12}
+            value={rate}
+            placeholder="Enter your rate"
+            aria-invalid={!!rate && !valid}
+            aria-describedby="rateHelp"
+            onChange={(e) => setRate(e.target.value.trim())}
+          />
+        </label>
+        <small id="rateHelp">
+          {rate && !valid
+            ? "Enter a positive rate with up to five digits and six decimal places."
+            : "Use the rate on your bill. Shared links stay in USD."}
+        </small>
+        {valid && (
+          <div className="converted" aria-live="polite">
+            <small>Your rate · ₹{rate} per $1</small>
+            <div className="row">
+              Current / month<b>{rupees(bill.before, rate)}</b>
+            </div>
+            <div className="row">
+              Optimised / month<b>{rupees(bill.after, rate)}</b>
+            </div>
+            <div className="row">
+              Saved / month<b>{rupees(bill.savings, rate)}</b>
+            </div>
+            <div className="row">
+              Saved / year<b>{rupees(bill.annual, rate)}</b>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
 
 function Rates({ leg, line }: { leg: Traffic; line: Line }) {
   const { model, rates, batched, requests, hits, writes, prefix } = leg;
@@ -132,6 +219,7 @@ export default function Receipt({
         </div>
         <div className="annual">{usd(bill.annual)} per year</div>
       </div>
+      <ReceiptTools bill={bill} />
       <div className="changes">
         <h3>Where you save</h3>
         {bill.lines.map((r, i) => (
@@ -292,6 +380,13 @@ export default function Receipt({
                     </p>
                   )}
                   <h3>Best full-volume options</h3>
+                  {r.candidates.length > 0 && (
+                    <p className="qualityCheck">
+                      <strong>Before switching · {l.task}</strong>
+                      <br />
+                      {checks[l.task]} Time both models on the same inputs.
+                    </p>
+                  )}
                   {r.candidates.slice(0, 3).map((c) => (
                     <div className="candidate" key={c.model.id}>
                       <div className="row">
@@ -304,7 +399,7 @@ export default function Receipt({
                             c.model.tiers[tasks.indexOf(l.task)]
                           ]
                         }{" "}
-                        · {c.model.tradeoff}
+                        for {l.task.toLowerCase()} · {c.model.tradeoff}
                       </small>
                     </div>
                   ))}
@@ -343,6 +438,10 @@ export default function Receipt({
         <span className="barcode" />
         <span>ESTIMATE ONLY</span>
       </div>
+      <p className="printNote">
+        Standard USD rates checked {checked}. Assumes unchanged token counts.
+        Estimated savings exclude the hypothetical Meterline discount.
+      </p>
     </>
   );
 }

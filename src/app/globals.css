@@ -1133,3 +1133,150 @@ details[open] summary svg:last-child {
   flex: none;
   margin: 2px 0;
 }
+
+.receiptTools {
+  margin: -10px 0 16px;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.receiptTools button {
+  color: #006047;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  gap: 4px;
+}
+.receiptTools button:hover {
+  text-decoration: underline;
+}
+#inr,
+.qualityCheck {
+  border-left: 3px solid #007354;
+  background: #edf4ec;
+  padding: 12px;
+  font-size: 14px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+#inr input {
+  margin-top: 7px;
+  border: 1px solid #82968d;
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+#rateHelp {
+  margin-top: 5px;
+}
+.converted {
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.converted .row {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.converted b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.printNote {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  body,
+  header,
+  aside .paper {
+    background: white;
+    box-shadow: none;
+  }
+  .wrap {
+    width: 100%;
+    max-width: none;
+  }
+  .nav {
+    height: auto;
+    padding-bottom: 10px;
+  }
+  main.wrap {
+    padding-block: 0;
+    margin-block: 0;
+  }
+  .items,
+  .totals,
+  .paperEnd {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .highlight {
+    margin: 12px 0;
+    padding: 10px 14px;
+  }
+  .choice,
+  #inr {
+    margin-bottom: 10px;
+  }
+  .printNote {
+    break-before: avoid;
+  }
+  .nav a,
+  .intro,
+  .editor,
+  .jump,
+  .backToEditor,
+  .slot,
+  .paper:after,
+  .sharing,
+  .receiptTools,
+  #inr label,
+  #rateHelp,
+  .loadHelp,
+  .intake,
+  details,
+  .barcode {
+    display: none !important;
+  }
+  .columns {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding-bottom: 0;
+  }
+  aside {
+    filter: none;
+    content-visibility: visible;
+  }
+  aside .paper {
+    padding: 14px 0;
+    margin: 0;
+  }
+  .entry,
+  .choice,
+  .highlight,
+  .totals,
+  #inr,
+  .bars {
+    break-inside: avoid;
+  }
+  .saving b {
+    color: #006047;
+    background: none;
+  }
+  .converted {
+    margin-top: 0;
+  }
+  .printNote {
+    display: block;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+}

@@ -42,14 +42,16 @@ The price check was separate from those tests. For 200,000 tagging requests, 600
 
 Codex performed these checks. Independent candidate review of the generated code remains unconfirmed. The video uses sample data and shows email delivery disabled.
 
+Jerome used phone AI with permission to summarise three live product walkthroughs. At the participants’ request, he made no audio recordings. He confirmed the wording and permission to quote the participants. Codex checked all nine excerpts against the supplied text.
+
 ## 5. Self-ratings and supporting evidence
 
 Jerome confirmed all five scores below. The supporting examples come from the project record. These ratings are personal assessments. The acceptance checks and missing evidence remain separate.
 
-- **Discipline — 10/10.** Focused commits and linked pull requests preserve the failed browser run, the fix and its regression test, although the history currently covers only one calendar date.
+- **Discipline — 10/10.** Focused commits and linked pull requests preserve the failed browser run, the fix and its regression test, although the history as of 26 December covers only two calendar dates.
 - **Code quality — 10/10.** The browser and Worker share input validation and calculation logic, while public reports use a separate projection that leaves contact details out.
 - **Design sense — 10/10.** A phone user can see a labelled estimate immediately, inspect the amount behind each change and return to the editor by keyboard.
 - **Problem-solving — 10/10.** Holding back JavaScript exposed a lost-edit window that only appeared intermittently during routine runs.
 - **Product thinking — 10/10.** The tool shows a budget conflict when a higher quality requirement makes switching unsuitable and still identifies a smaller, testable saving on another workload.
 
-The biggest uncertainty is commercial. The acquisition model assumes that five of every hundred completed reports lead to qualified bookings. A working calculator cannot validate that assumption. Three conversations with people who pay for inference are still needed to check whether they would share their costs, trust the recommendations and consider a commitment.
+The acquisition model assumes that five of every hundred completed reports lead to qualified bookings. The [three walkthroughs](CUSTOMER_CONVERSATIONS.md) exposed smaller, immediate decisions. Two students paying their own bills wanted local currency or a way to assess model quality. The intern wanted a document for a team lead. That prompted a print option that works before publication. None of these conversations establishes that a seed-stage buyer would book a call or purchase committed capacity.

@@ -14,6 +14,8 @@ Select **Describe with AI** on the live site, load the example and choose **Revi
 
 The sample costs $316.00 a month at standard rates. Open **Show the math** and turn off **Switching** to see partial routing. Then turn off **Routing**. The existing models save $96.80 through batch and cache alone. Clear saved data to restore the default $286.40 estimate.
 
+Choose **View in INR** and enter the number of rupees per dollar on your bill. **Print / Save PDF** opens the browser’s print dialog without publishing a link. The printout includes the rupee comparison when shown. Shared links always use USD. Under **Show the math**, each shortlist includes a quality check for that task. [Read the conversations behind these changes](CUSTOMER_CONVERSATIONS.md).
+
 ![Editable workloads and their monthly receipt](docs/receipt-1440.png)
 
 <details>
