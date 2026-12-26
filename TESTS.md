@@ -39,6 +39,16 @@ Run `pnpm exec playwright install chromium --only-shell`, `pnpm build`, then `pn
 | navigates a live mobile estimate with the keyboard | Update savings at 375px, jump both ways and retain focus on add and remove |
 | keeps the manual editor usable if the AI script cannot load | Abort the on-demand JavaScript request and recalculate manually |
 
+## Submission checks
+
+Run `pnpm test` for the three checks in `src/evidence.test.mjs`. Run `pnpm check:submission` for the working tree and local main history. The audit reports structural omissions. Only the original conversations and participant approval can establish that quotes are genuine.
+
+| Test | Coverage |
+|---|---|
+| counts distinct quotations without accepting blank or repeated text | Deduplicates whitespace and case variations across straight and curly quotes |
+| changes the assignment day at midnight in India | Checks both sides of the IST day boundary |
+| counts a work date once and excludes future or out-of-window commits | Excludes duplicate, future and unrelated dates when computing days still available |
+
 ## Intake checks
 
 Run `pnpm test` for the following 13 tests in `src/worker/intake.test.ts` alongside the calculator suite. Node 24 runs the production migration and reservation statements in an in-memory SQLite database. The AI binding is substituted in these tests.
