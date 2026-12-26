@@ -161,3 +161,43 @@ test("keeps estimates readable when sharing fails", async ({ page }) => {
   await expect(page.getByText(/Too many attempts/)).toBeVisible();
   await expect(page.locator(".saving")).toContainText("$0.00");
 });
+
+test("prints a receipt locally without publishing or exposing the private form", async ({
+  page,
+}) => {
+  let reports = 0;
+  await page.route("**/api/reports", (route) => {
+    reports++;
+    return route.fulfill({
+      status: 201,
+      json: {
+        id: "123",
+        url: "https://example.invalid/r/123",
+        offer: "save",
+        mailReady: false,
+      },
+    });
+  });
+  await page.addInitScript(() => {
+    window.print = () => {
+      document.body.dataset.printed = "yes";
+    };
+  });
+  await page.goto("/");
+  const print = page.getByRole("button", { name: "Print / Save PDF" });
+  await print.click();
+  await expect(page.locator("body")).toHaveAttribute("data-printed", "yes");
+  expect(reports).toBe(0);
+  await page.getByRole("button", { name: "Create share link" }).click();
+  const input = page.getByLabel("Email", { exact: true });
+  await input.fill("private@example.invalid");
+  await page.emulateMedia({ media: "print" });
+  await expect(input).toBeHidden();
+  await expect(page.locator(".sharing")).toBeHidden();
+  await expect(page.locator(".editor")).toBeHidden();
+  await expect(page.locator(".printNote")).toBeVisible();
+  await expect(page.locator(".saving")).toContainText("$286.40");
+  await expect(page.locator(".saving")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await expect(input).toHaveValue("private@example.invalid");
+});

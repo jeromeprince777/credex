@@ -201,3 +201,56 @@ test("keeps the manual editor usable if the AI script cannot load", async ({
   await page.getByRole("spinbutton", { name: /Requests/ }).fill("0");
   await expect(page.getByRole("complementary")).toContainText("$152.00");
 });
+
+test("converts estimates at a private INR rate without changing the public workload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "View in INR" }).click();
+  const rate = page.getByLabel("Rupees per US dollar");
+  for (const invalid of ["0", "-10", "12e2", "1.0000001"]) {
+    await rate.fill(invalid);
+    await expect(rate).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(".converted")).toHaveCount(0);
+  }
+  await rate.fill("83.25");
+  const result = page.locator(".converted");
+  await expect(result).toContainText("₹26,307.00");
+  await expect(result).toContainText("₹2,464.20");
+  await expect(result).toContainText("₹23,842.80");
+  await expect(result).toContainText("₹2,86,113.60");
+  await page.getByRole("spinbutton", { name: /Requests/ }).fill("0");
+  await expect(result).toContainText("₹12,654.00");
+  await expect(page.locator(".saving")).toContainText("$152.00");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    "83.25",
+  );
+  await page.route("**/api/reports", (route) => route.fulfill({ status: 429 }));
+  const publish = page.waitForRequest("**/api/reports");
+  await page.getByRole("button", { name: "Create share link" }).click();
+  expect((await publish).postData()).not.toContain("83.25");
+  await page.getByRole("button", { name: "Hide INR" }).click();
+  await expect(result).toBeHidden();
+});
+
+test("gives task-specific checks before a model change", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("summary").click();
+  await expect(page.locator(".qualityCheck")).toHaveCount(2);
+  await expect(page.locator(".qualityCheck").first()).toContainText(
+    "invented facts",
+  );
+  await expect(page.locator(".qualityCheck").last()).toContainText(
+    "Validate JSON",
+  );
+  await page
+    .getByRole("combobox", { name: "Task type" })
+    .selectOption("Code generation");
+  await expect(page.locator(".qualityCheck").first()).toContainText(
+    "unit tests",
+  );
+});
