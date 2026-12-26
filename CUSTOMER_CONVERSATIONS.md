@@ -1,19 +1,65 @@
 # Customer conversations
 
-**Research status, 26 December 2026** — Three prospective participants identified. No interview evidence has been collected for publication.
+Jerome spoke with three friends while they tried [Token Receipt](https://token-receipt-jerome.jeromeprince777.workers.dev/). Each call took about 30 minutes because it included a live walkthrough. The participants asked that the calls go unrecorded. Jerome respected that request and used AI on his phone to prepare summaries with their permission. He confirmed that the excerpts below reproduce the speakers’ words and that all three approved publication. Spend figures are self-reported.
 
-The question behind Token Receipt is whether someone who pays for inference can use a cost estimate to choose one safe experiment. The sample support bot offers a test case. Its estimated savings depend on moving chat to a cheaper model and delaying ticket tagging. A customer may have good reasons to reject either change.
+J. and K. pay for API usage. P. uses a paid account at work, where the startup handles billing. His perspective is on using the tool with a team. A third conversation with a payer is still needed for the brief.
 
-### Planned interviews
+## J. — WhatsApp call · Budgeting for a student project
 
-| Channel | Starting question | Decision this could inform |
-| --- | --- | --- |
-| WhatsApp | When you last checked your API bill, which charge was hardest to explain? | Which numbers the receipt should show beside each workload |
-| Instagram DM | How did you decide whether a cheaper model was good enough for a real task? | What evidence to show next to a suggested model switch |
-| WhatsApp | Who waits for each result, and what would happen if it arrived later? | How to help someone estimate the share of requests that can wait |
+J. handles the backend and Gemini integration for a final-year study assistant. The two students are considering a side-project launch. J. spends about ₹1,500–₹2,000 a month.
 
-### What would count as evidence
+**Q. Have you ever received a higher API bill than expected? What happened?**
 
-Each conversation starts by confirming that the participant pays for LLM API usage. The participant can then try the [sample workload](https://token-receipt-jerome.jeromeprince777.workers.dev/) without sharing private prompts or invoices. The key observation is which change they would test first and what they would check before trusting the estimate.
+**J.** “Last month there was a small bug in my retry loop and I left a test script running overnight. It kept sending the full chat history again and again and simply burned ₹1,500 in a few hours before I even realized.”
 
-Participant details and direct quotations require permission. No product change has been attributed to a customer yet.
+**Q. How do you currently track your API expenses?**
+
+**J.** “Honestly, I just open the Google Cloud billing page once in a week and hope it hasn't crossed my budget. After that overnight issue, I finally set up a budget alert mail.”
+
+**Q. What's one thing you would improve about this website?**
+
+**J.** “Add a toggle to switch currency to INR bro, and maybe let us paste our actual token logs instead of typing estimates manually.”
+
+**Biggest surprise.** A single test run cost as much as the low end of J.’s monthly budget. The receipt was clear, but comparing it with a rupee budget took another calculation.
+
+**What changed.** [View in INR](src/app/receipt.tsx) converts current spend, optimised spend and savings at a rate the reader enters. The rate stays on the device. A monthly estimate cannot catch a runaway retry loop.
+
+## K. — Instagram call · Quality checks before a model switch
+
+K. is the solo developer of a resume and cold-email tool for internship applicants. Around 30–40 students are testing the beta. K. pays approximately ₹800–₹1,200 a month.
+
+**Q. Have you ever compared different AI models based on their pricing and response quality?**
+
+**K.** “Yeah, mostly trial and error only. I just run 5–6 resumes side by side and check manually if the cheaper model starts giving generic answers.”
+
+**Q. What would stop you from switching to a cheaper model?**
+
+**K.** “Quality dropping, obviously. If it starts hallucinating skills or breaking the JSON format my frontend expects, then saving a few hundred rupees is not worth the headache.”
+
+**Q. Would you trust the cheaper model recommendations shown here? Why?**
+
+**K.** “For the pricing math, 100% yes. Before actually changing it in my code though, I'd still test the recommended model on a few of my own prompts just to be sure the output doesn't drop.”
+
+**Biggest surprise.** K. already had a small evaluation set. A correct price estimate answered only half the decision. An invented skill could misrepresent a real applicant.
+
+**What changed.** Under **Show the math**, each shortlisted model now shows its tier for the selected task. The [comparison guide](src/app/receipt.tsx) prompts users to validate JSON, check extracted facts against source material and time both models on identical inputs. We have no measured speed rankings.
+
+## P. — WhatsApp call · Sharing a batching proposal
+
+P. is a full-stack intern at a student-run startup testing a PDF summariser with early users. The startup pays about ₹2,500–₹3,500 a month. P. works on the application and does not manage the bill.
+
+**Q. Roughly how many API requests does your application make daily?**
+
+**P.** “Around 800 to 1,500 requests a day, and it spikes whenever we run batch tests before a demo.”
+
+**Q. Do you have repetitive prompts or background tasks that don't require immediate responses?**
+
+**P.** “Oh yeah, plenty. Every PDF upload uses the exact same long system prompt, and half of our tagging and summary jobs run in the background only—nobody is waiting on the screen for them.”
+
+**Q. Would you feel comfortable sharing this report with your teammates?**
+
+**P.** “Yeah, easily. I'd literally take a screenshot and drop it in our WhatsApp group to convince my team lead to move our background jobs to batching.”
+
+**Biggest surprise.** P. wanted a screenshot for the team lead even though the app already offered a share link. A document that could go straight into a discussion mattered.
+
+**What changed.** [Print / Save PDF](src/app/globals.css) opens the browser’s print dialog directly from the estimate. The print layout omits the editor and private contact form. It works without creating a public URL. The team still needs to check which jobs can wait a full day.
